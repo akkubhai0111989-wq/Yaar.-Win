@@ -1197,7 +1197,16 @@
           </div>
 
           <div id="accountAuthFormsWrapper">
-            <div class="auth-tabs">
+            <div class="auth-tabs">            <button type="button" onclick="handleGoogleSignIn()" class="w-full mb-3 py-2.5 px-3 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-extrabold flex items-center justify-center gap-2 shadow-2xs active:scale-95 transition">
+              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24">
+                <path fill="#4285F4" d="M23.52 12.27c0-.85-.08-1.68-.22-2.48H12v4.69h6.46a5.52 5.52 0 0 1-2.39 3.62v3h3.87c2.26-2.08 3.58-5.15 3.58-8.83z"/>
+                <path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.93-2.9l-3.87-3c-1.07.72-2.44 1.15-4.06 1.15-3.12 0-5.77-2.11-6.72-4.95H1.28v3.1A12 12 0 0 0 12 24z"/>
+                <path fill="#FBBC05" d="M5.28 14.3a7.2 7.2 0 0 1 0-4.6V6.6H1.28a12 12 0 0 0 0 10.8l4-3.1z"/>
+                <path fill="#EA4335" d="M12 4.75c1.76 0 3.34.6 4.58 1.79l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.28 6.6l4 3.1c.95-2.84 3.6-4.95 6.72-4.95z"/>
+              </svg>
+              <span>Continue with Google</span>
+            </button>
+
               <button type="button" class="auth-tab-btn active" id="accTabRegister" onclick="switchAuthTab('register')">Register</button>
               <button type="button" class="auth-tab-btn" id="accTabLogin" onclick="switchAuthTab('login')">Login</button>
             </div>
@@ -1732,7 +1741,16 @@
         </div>
 
         <div class="p-4 overflow-y-auto">
-          <div class="auth-tabs">
+          <div class="auth-tabs">          <button type="button" onclick="handleGoogleSignIn()" class="w-full mb-3 py-2.5 px-3 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-extrabold flex items-center justify-center gap-2 shadow-2xs active:scale-95 transition">
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24">
+              <path fill="#4285F4" d="M23.52 12.27c0-.85-.08-1.68-.22-2.48H12v4.69h6.46a5.52 5.52 0 0 1-2.39 3.62v3h3.87c2.26-2.08 3.58-5.15 3.58-8.83z"/>
+              <path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.93-2.9l-3.87-3c-1.07.72-2.44 1.15-4.06 1.15-3.12 0-5.77-2.11-6.72-4.95H1.28v3.1A12 12 0 0 0 12 24z"/>
+              <path fill="#FBBC05" d="M5.28 14.3a7.2 7.2 0 0 1 0-4.6V6.6H1.28a12 12 0 0 0 0 10.8l4-3.1z"/>
+              <path fill="#EA4335" d="M12 4.75c1.76 0 3.34.6 4.58 1.79l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.28 6.6l4 3.1c.95-2.84 3.6-4.95 6.72-4.95z"/>
+            </svg>
+            <span>Continue with Google</span>
+          </button>
+
             <button type="button" class="auth-tab-btn active" id="modalTabRegister" onclick="switchAuthTab('register')">Register</button>
             <button type="button" class="auth-tab-btn" id="modalTabLogin" onclick="switchAuthTab('login')">Login</button>
           </div>
@@ -2874,7 +2892,18 @@
       });
       showToast(`Welcome ${user.username}! Login successful.`);
     }
-
+    async function handleGoogleSignIn() {
+      try {
+        if (typeof window.loginWithGoogleRedirect !== "function") {
+          return showToast("Google Auth load nahi hua.");
+        }
+        await window.loginWithGoogleRedirect();
+      } catch (err) {
+        console.error("Google login error:", err);
+        showToast(err?.message || "Google sign-in start nahi ho paya.");
+      }
+    }
+    
     function logoutCurrentSession() {
       authenticatedMember = null;
       localStorage.removeItem(AUTH_SESSION_KEY);
@@ -4528,8 +4557,20 @@
       } catch (_) {}
     }
 
-    window.addEventListener('DOMContentLoaded', () => {
-      restoreYaarWinUiState();
+    window.addEventListener('DOMContentLoaded', async () => {
+    
+      restoreYaarWinUiState();       if (typeof window.consumeGoogleRedirectLogin === 'function') {
+        try {
+          const gMember = await window.consumeGoogleRedirectLogin();
+          if (gMember) {
+            await activateMemberSession(gMember);
+            showToast(`Welcome ${gMember.username}! Google login successful.`);
+          }
+        } catch (err) {
+          console.error('Google redirect error:', err);
+        }
+      }
+      
       applyAuthHeaderAndAccountUI();
       updateOtpUI();
       renderLiveWinners();
