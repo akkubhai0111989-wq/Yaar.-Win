@@ -1332,6 +1332,26 @@
         </div>
       </div>
 
+      <!-- Live Android APK Download Card (shown when published from Admin Panel) -->
+      <div id="accountApkDownloadCard" class="hidden px-3.5 mt-3">
+        <a id="accountApkDownloadLink" href="#" target="_blank" rel="noopener noreferrer" class="bg-slate-900 rounded-2xl p-3.5 shadow-sm flex items-center justify-between gap-3 text-white active:scale-[0.99] transition">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-10 h-10 rounded-xl bg-[#12c269] text-white flex items-center justify-center shrink-0">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="7 10 12 15 17 10"/>
+                <line x1="12" y1="15" x2="12" y2="3"/>
+              </svg>
+            </div>
+            <div class="min-w-0">
+              <p class="text-[13px] font-extrabold truncate">Download Android App (APK)</p>
+              <p id="accountApkMetaText" class="text-[11px] text-emerald-300 font-semibold truncate">Latest Official Version</p>
+            </div>
+          </div>
+          <span class="bg-white text-slate-900 text-[11px] font-black px-3 py-1.5 rounded-lg shrink-0">Get APK</span>
+        </a>
+      </div>
+
       <div class="px-3.5 mt-3 grid grid-cols-2 gap-2.5">
         <div onclick="openAccountHistory('game')" class="bg-white rounded-2xl p-3.5 shadow-xs flex items-center gap-3 cursor-pointer active:scale-95 transition">
           <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-500 flex items-center justify-center shrink-0">
@@ -2324,6 +2344,27 @@
         url.searchParams.set("v", Date.now());
         window.location.replace(url.toString());
       }, 900);
+    });
+
+    onValue(ref(db, "yaarwin/apkConfig"), (snap) => {
+      const card = document.getElementById("accountApkDownloadCard");
+      const link = document.getElementById("accountApkDownloadLink");
+      const meta = document.getElementById("accountApkMetaText");
+      if (!card || !link) return;
+      const cfg = snap.val();
+      const rawUrl = cfg && cfg.downloadUrl ? String(cfg.downloadUrl).trim() : "";
+      if (!cfg || cfg.enabled === false || !rawUrl) {
+        card.classList.add("hidden");
+        return;
+      }
+      link.href = rawUrl;
+      if (meta) {
+        const parts = [];
+        if (cfg.version) parts.push(cfg.version);
+        if (cfg.fileSize) parts.push(cfg.fileSize);
+        meta.textContent = parts.length ? parts.join(" • ") : "Official Android APK";
+      }
+      card.classList.remove("hidden");
     });
 
     window.pushRoundResultToRTDB = function (record) {
