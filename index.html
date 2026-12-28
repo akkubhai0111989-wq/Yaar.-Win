@@ -279,7 +279,7 @@
 <body>
   <div class="app-shell pb-24" id="appRoot">
     <!-- Toast Banner -->
-    <div id="toastBanner" class="hidden fixed top-4 left-1/2 -translate-x-1/2 z-[70] max-w-[390px] w-[90%] bg-slate-900/95 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-xl text-center border border-emerald-400/40"></div>
+    <div id="toastBanner" class="hidden fixed top-4 left-1/2 -translate-x-1/2 z-[90] max-w-[390px] w-[90%] bg-slate-900/95 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-xl text-center border border-emerald-400/40"></div>
     <!-- Live Update Banner -->
     <div id="liveUpdateBanner" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-[65] max-w-[390px] w-[90%] bg-emerald-600 text-white text-xs font-bold px-4 py-2.5 rounded-2xl shadow-xl flex items-center justify-between gap-2">
       <span id="liveUpdateText">New update available. Applying...</span>
@@ -292,6 +292,37 @@
         <span id="adminLiveMsgText" class="font-semibold"></span>
       </div>
       <button onclick="dismissAdminLiveMsg()" class="text-amber-700 font-black text-xs px-1.5">✕</button>
+    </div>
+
+    <!-- ==================== MAINTENANCE MODE OVERLAY (REAL-TIME) ==================== -->
+    <div id="maintenanceOverlay" class="hidden fixed inset-0 z-[80] bg-gradient-to-b from-[#064e3b] via-[#043629] to-[#021e17] text-white flex items-center justify-center p-5">
+      <div class="w-full max-w-[380px] bg-white/10 backdrop-blur-md border border-emerald-300/25 rounded-3xl p-6 text-center shadow-2xl space-y-4">
+        <div class="w-16 h-16 mx-auto rounded-2xl bg-amber-400/20 border border-amber-300/40 flex items-center justify-center text-3xl animate-pulse">
+          🛠️
+        </div>
+        <div>
+          <span class="inline-block bg-amber-400 text-slate-900 text-[10px] font-black uppercase tracking-widest px-3 py-0.5 rounded-full mb-2">
+            Maintenance Mode
+          </span>
+          <h2 id="maintenanceTitleText" class="text-2xl font-black text-white leading-tight">Under Maintenance</h2>
+          <p id="maintenanceMsgText" class="text-xs text-emerald-100 mt-2 leading-relaxed">
+            Website abhi upgrade ho rahi hai. Thodi der baad dubara try karein — aapka balance poori tarah safe hai.
+          </p>
+        </div>
+
+        <div id="maintenanceEtaWrap" class="hidden bg-black/25 border border-emerald-300/20 rounded-2xl px-4 py-2.5 text-xs">
+          <span class="text-emerald-200 font-semibold">Estimated Return: </span>
+          <strong id="maintenanceEtaText" class="text-yellow-300 font-black">--</strong>
+        </div>
+
+        <div class="bg-emerald-500/15 border border-emerald-400/30 rounded-2xl px-3.5 py-2.5 text-[11px] font-semibold text-emerald-100">
+          ✅ Aapka wallet balance, safe vault aur bet history 100% safe hai.
+        </div>
+
+        <button type="button" onclick="recheckMaintenanceStatus()" class="w-full py-3 rounded-full bg-gradient-to-r from-[#20e07d] to-[#12c269] text-white font-black text-xs shadow-lg active:scale-95 transition">
+          ↻ Check Again
+        </button>
+      </div>
     </div>
 
     <!-- ==================== LOGIN / REGISTER GATE OVERLAY ==================== -->
@@ -508,10 +539,10 @@
               BONUS
             </h2>
             <p class="text-[#fde047] font-extrabold text-[11px] tracking-wider uppercase mt-1">
-              MYSTERIOUS GIFT
+              ADD ₹200 • GET ₹100 BONUS
             </p>
             <button class="mt-2.5 bg-gradient-to-r from-[#064e3b] to-[#065f46] border border-emerald-300/60 text-white text-[11px] font-extrabold px-3.5 py-1 rounded-full shadow-md">
-              OPEN IT NOW
+              DEPOSIT &amp; CLAIM
             </button>
           </div>
 
@@ -552,11 +583,11 @@
       <div class="px-3.5 mb-3.5 grid grid-cols-2 gap-2.5">
         <div onclick="openWheelModal()" class="relative rounded-2xl p-3.5 bg-gradient-to-br from-[#e0e7ff] via-[#ede9fe] to-[#fae8ff] border border-purple-200/80 shadow-sm hover:shadow-md overflow-hidden cursor-pointer active:scale-[0.98] transition min-h-[98px] flex flex-col justify-between">
           <div class="relative z-10">
-            <span class="text-[9px] font-extrabold uppercase tracking-wider text-purple-600 bg-white/80 px-2 py-0.5 rounded-full">Daily Free</span>
+            <span class="text-[9px] font-extrabold uppercase tracking-wider text-purple-600 bg-white/80 px-2 py-0.5 rounded-full">Free Spins</span>
             <h3 class="text-[14px] font-extrabold text-slate-800 leading-tight mt-1">Wheel of<br/>fortune</h3>
           </div>
           <div class="relative z-10 mt-2">
-            <span class="inline-block bg-gradient-to-r from-[#3b82f6] to-[#6366f1] text-white text-[11px] font-bold px-3.5 py-1 rounded-full shadow-sm">
+            <span id="homeWheelSpinBadge" class="inline-block bg-gradient-to-r from-[#3b82f6] to-[#6366f1] text-white text-[11px] font-bold px-3.5 py-1 rounded-full shadow-sm">
               Spin &rarr;
             </span>
           </div>
@@ -797,7 +828,7 @@
           <span class="text-[11px] font-extrabold text-[#12c269] mt-0.5">Get ₹500</span>
         </button>
 
-        <button onclick="showToast('Invite friends & earn up to ₹500 commission per referral!')" class="flex flex-col items-center gap-0.5 text-slate-400 hover:text-[#12c269] w-16 transition">
+        <button onclick="switchToPromotion()" class="flex flex-col items-center gap-0.5 text-slate-400 hover:text-[#12c269] w-16 transition">
           <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M6 3h12l4 6-10 12L2 9z"/>
             <path d="M2 9h20M12 21L8 9l4-6 4 6-4 12"/>
@@ -1301,36 +1332,7 @@
         </div>
       </div>
 
-      <!-- Referral / Invite & Commission Card -->
-      <div class="px-3.5 mt-3">
-        <div class="bg-gradient-to-br from-emerald-50 to-teal-50 rounded-2xl p-3.5 shadow-xs border border-emerald-200/80">
-          <div class="flex items-center justify-between gap-2">
-            <div>
-              <h3 class="text-[14px] font-extrabold text-slate-800">Invite Friends &amp; Earn</h3>
-              <p id="refCommissionRateLabel" class="text-[11px] text-emerald-700 font-semibold">Friend ke deposit par 5% commission bonus!</p>
-            </div>
-            <div class="text-right shrink-0">
-              <p class="text-[10px] font-bold text-slate-500">Invites / Earned</p>
-              <p class="text-[12px] font-black text-emerald-700"><span id="refInviteCountText">0</span> • <span id="refEarnedText">₹0</span></p>
-            </div>
-          </div>
-
-          <div class="mt-2.5 bg-white rounded-xl p-2.5 border border-emerald-100 flex items-center justify-between gap-2">
-            <div class="min-w-0">
-              <p class="text-[10px] font-bold text-slate-400 uppercase">Your Invite Code</p>
-              <p id="myReferralCodeText" class="text-[14px] font-black tracking-widest text-slate-800 truncate">------</p>
-            </div>
-            <div class="flex gap-1.5 shrink-0">
-              <button type="button" onclick="copyReferralCode()" class="bg-emerald-50 hover:bg-emerald-100 text-[#0b8a49] border border-emerald-200 text-[11px] font-extrabold px-2.5 py-1.5 rounded-lg active:scale-95 transition">
-                Copy Code
-              </button>
-              <button type="button" onclick="copyReferralLink()" class="bg-[#12c269] hover:bg-[#0ea85b] text-white text-[11px] font-extrabold px-2.5 py-1.5 rounded-lg active:scale-95 transition">
-                Copy Link
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
+      <!-- Referral card moved to dedicated Promotion tab -->
 
       <!-- Live Android APK Download Card (shown when published from Admin Panel) -->
       <div id="accountApkDownloadCard" class="hidden px-3.5 mt-3">
@@ -1472,7 +1474,7 @@
           <span class="text-[11px] font-extrabold text-[#12c269] mt-0.5">Get ₹500</span>
         </button>
 
-        <button onclick="showToast('Invite friends & earn up to ₹500 commission per referral!')" class="flex flex-col items-center gap-0.5 text-slate-400 hover:text-[#12c269] w-16 transition">
+        <button onclick="switchToPromotion()" class="flex flex-col items-center gap-0.5 text-slate-400 hover:text-[#12c269] w-16 transition">
           <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M6 3h12l4 6-10 12L2 9z"/>
           </svg>
@@ -1485,6 +1487,131 @@
             <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/>
           </svg>
           <span class="text-[11px] font-bold">Account</span>
+        </button>
+      </nav>
+    </div>
+
+    <!-- ==================== VIEW 3B: PROMOTION / INVITE & EARN VIEW ==================== -->
+    <div id="promotionView" class="hidden pb-24">
+      <div class="bg-gradient-to-b from-[#10c469] to-[#17cf73] pt-5 pb-12 px-4 rounded-b-[28px] text-white">
+        <div class="flex items-center justify-between">
+          <div>
+            <h1 class="text-[19px] font-black tracking-tight">Promotion</h1>
+            <p class="text-[11px] text-white/90 font-medium mt-0.5">Invite friends &amp; earn instant deposit commission</p>
+          </div>
+          <div class="w-11 h-11 rounded-2xl bg-white/20 flex items-center justify-center shadow-inner">
+            <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M6 3h12l4 6-10 12L2 9z"/>
+              <path d="M2 9h20M12 21L8 9l4-6 4 6-4 12"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- Moved Referral / Invite & Commission Card -->
+      <div class="px-3.5 -mt-8 relative z-10">
+        <div class="bg-white rounded-2xl p-4 shadow-md border border-emerald-100">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h3 class="text-[15px] font-extrabold text-slate-800">Invite Friends &amp; Earn</h3>
+              <p id="refCommissionRateLabel" class="text-[11px] text-emerald-700 font-semibold">Friend ke deposit par 5% commission bonus!</p>
+            </div>
+            <div class="text-right shrink-0 bg-emerald-50 border border-emerald-200/70 rounded-xl px-2.5 py-1.5">
+              <p class="text-[9px] font-bold text-slate-500 uppercase">Invites / Earned</p>
+              <p class="text-[13px] font-black text-emerald-700"><span id="refInviteCountText">0</span> • <span id="refEarnedText">₹0.00</span></p>
+            </div>
+          </div>
+
+          <div class="mt-3.5 bg-gradient-to-br from-emerald-50 to-teal-50 rounded-xl p-3 border border-emerald-200/80 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <p class="text-[10px] font-bold text-slate-500 uppercase">Your Invite Code</p>
+              <p id="myReferralCodeText" class="text-[16px] font-black tracking-widest text-slate-900 truncate">------</p>
+            </div>
+            <div class="flex flex-col gap-1.5 shrink-0">
+              <button type="button" onclick="copyReferralCode()" class="bg-white hover:bg-emerald-50 text-[#0b8a49] border border-emerald-200 text-[11px] font-extrabold px-3 py-1.5 rounded-lg active:scale-95 transition">
+                Copy Code
+              </button>
+              <button type="button" onclick="copyReferralLink()" class="bg-[#12c269] hover:bg-[#0ea85b] text-white text-[11px] font-extrabold px-3 py-1.5 rounded-lg active:scale-95 transition shadow-xs">
+                Copy Link
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- How Referral Works -->
+      <div class="px-3.5 mt-3">
+        <div class="bg-white rounded-2xl p-4 shadow-xs border border-slate-100 space-y-2.5">
+          <h4 class="text-[13px] font-extrabold text-slate-800">Kaise Kamayein?</h4>
+          <div class="flex items-start gap-2.5 text-[12px] text-slate-600">
+            <span class="w-5 h-5 rounded-full bg-[#12c269] text-white font-black text-[10px] flex items-center justify-center shrink-0 mt-0.5">1</span>
+            <p>Upar se apna <strong>Invite Code</strong> ya <strong>Invite Link</strong> doston ko share karein.</p>
+          </div>
+          <div class="flex items-start gap-2.5 text-[12px] text-slate-600">
+            <span class="w-5 h-5 rounded-full bg-[#12c269] text-white font-black text-[10px] flex items-center justify-center shrink-0 mt-0.5">2</span>
+            <p>Jab dost aapke link/code se register karke deposit karega aur Admin approve karega.</p>
+          </div>
+          <div class="flex items-start gap-2.5 text-[12px] text-slate-600">
+            <span class="w-5 h-5 rounded-full bg-[#12c269] text-white font-black text-[10px] flex items-center justify-center shrink-0 mt-0.5">3</span>
+            <p>Aapke wallet me turant <strong>commission bonus</strong> automatic credit ho jayega!</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Bonus Actions -->
+      <div class="px-3.5 mt-3 grid grid-cols-2 gap-2.5">
+        <button type="button" onclick="openMysteriousGiftModal()" class="bg-gradient-to-br from-[#064e3b] to-[#0c6b43] text-white rounded-2xl p-3.5 text-left shadow-sm active:scale-95 transition">
+          <p class="text-[10px] font-bold text-yellow-300 uppercase">Activity Offer</p>
+          <p class="text-[13px] font-black mt-0.5">Add ₹200 → ₹100</p>
+          <p class="text-[10px] text-emerald-100 mt-1">Deposit progress dekhein →</p>
+        </button>
+        <button type="button" onclick="openWheelModal()" class="bg-gradient-to-br from-purple-700 to-indigo-700 text-white rounded-2xl p-3.5 text-left shadow-sm active:scale-95 transition">
+          <p class="text-[10px] font-bold text-yellow-300 uppercase">Spin Bonus</p>
+          <p class="text-[13px] font-black mt-0.5">Free Lucky Spins</p>
+          <p class="text-[10px] text-purple-100 mt-1">Deposit se spin unlock →</p>
+        </button>
+      </div>
+
+      <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[440px] glass-bar border-t border-slate-200/80 px-2 pt-1.5 pb-2 flex items-end justify-around z-40 shadow-[0_-6px_20px_rgba(0,0,0,0.06)]">
+        <button onclick="switchToHome()" class="flex flex-col items-center gap-0.5 text-slate-400 hover:text-[#12c269] w-16 transition">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="2" y="6" width="20" height="12" rx="3"/>
+            <path d="M6 12h4M8 10v4M15 11h.01M18 13h.01"/>
+          </svg>
+          <span class="text-[11px] font-medium">Home</span>
+        </button>
+
+        <button onclick="openMysteriousGiftModal()" class="relative flex flex-col items-center gap-0.5 text-slate-400 hover:text-[#12c269] w-16 transition">
+          <span class="w-2 h-2 rounded-full bg-red-500 absolute top-0 right-4"></span>
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="8" width="18" height="4" rx="1"/>
+            <path d="M12 8v13M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/>
+          </svg>
+          <span class="text-[11px] font-medium">Activity</span>
+        </button>
+
+        <button onclick="openWheelModal()" class="relative -mt-7 flex flex-col items-center justify-center w-20 group">
+          <div class="w-14 h-14 rounded-full bg-gradient-to-b from-[#2ee585] to-[#0ea85b] p-1 shadow-lg border-4 border-white flex items-center justify-center group-active:scale-95 transition">
+            <div class="w-full h-full rounded-full border-2 border-dashed border-yellow-200 flex items-center justify-center bg-[#12c269]">
+              <span class="bg-white text-[#0ea85b] font-black text-[10px] px-1.5 py-0.5 rounded-full shadow-xs">GO</span>
+            </div>
+          </div>
+          <span class="text-[11px] font-extrabold text-[#12c269] mt-0.5">Get ₹500</span>
+        </button>
+
+        <button onclick="switchToPromotion()" class="flex flex-col items-center gap-0.5 text-[#12c269] w-16">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M6 3h12l4 6-10 12L2 9z"/>
+          </svg>
+          <span class="text-[11px] font-bold">Promotion</span>
+        </button>
+
+        <button onclick="switchToAccount()" class="flex flex-col items-center gap-0.5 text-slate-400 hover:text-[#12c269] w-16 transition">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="8" r="4"/>
+            <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/>
+          </svg>
+          <span class="text-[11px] font-medium">Account</span>
         </button>
       </nav>
     </div>
@@ -1959,27 +2086,46 @@
       </div>
     </div>
 
-    <!-- Lucky Spin Wheel Modal -->
+    <!-- Lucky Spin Wheel Modal (Deposit-Unlocked Tiers, Zero Unlimited Spins) -->
     <div id="wheelModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
-      <div class="w-full max-w-[360px] bg-gradient-to-b from-[#0f8a4c] to-[#063b20] rounded-3xl p-5 text-white text-center shadow-2xl border border-emerald-300/30">
+      <div class="w-full max-w-[370px] bg-gradient-to-b from-[#0f8a4c] to-[#063b20] rounded-3xl p-5 text-white text-center shadow-2xl border border-emerald-300/30 max-h-[92vh] overflow-y-auto">
         <div class="flex justify-between items-center mb-2">
-          <span class="text-xs font-bold bg-white/15 px-2.5 py-0.5 rounded-full">Daily Free Spin</span>
+          <span id="wheelSpinsLeftBadge" class="text-xs font-black bg-yellow-400 text-slate-900 px-3 py-0.5 rounded-full shadow-xs">Spins Left: 0</span>
           <button onclick="closeModal('wheelModal')" class="w-7 h-7 rounded-full bg-white/15 flex items-center justify-center text-sm">✕</button>
         </div>
         <h3 class="text-xl font-black text-yellow-300">Wheel of Fortune</h3>
-        <p class="text-xs text-emerald-100 mt-0.5">Spin to win up to ₹500 instant bonus!</p>
+        <p id="wheelActiveTierText" class="text-[11px] text-emerald-100 mt-0.5">Deposit karke free spins unlock karein!</p>
 
-        <div class="relative w-48 h-48 mx-auto my-5">
+        <div class="relative w-44 h-44 mx-auto my-4">
           <div id="spinWheelDisc" class="w-full h-full rounded-full border-8 border-yellow-300 shadow-xl flex items-center justify-center transition-transform duration-[2500ms] ease-out" style="background: conic-gradient(#12b866 0deg 60deg, #f59e0b 60deg 120deg, #a855f7 120deg 180deg, #ef4444 180deg 240deg, #3b82f6 240deg 300deg, #10b981 300deg 360deg);">
-            <div class="w-16 h-16 rounded-full bg-white text-[#0ea85b] font-black text-sm flex items-center justify-center shadow-md border-4 border-yellow-300">
+            <div class="w-14 h-14 rounded-full bg-white text-[#0ea85b] font-black text-xs flex items-center justify-center shadow-md border-4 border-yellow-300">
               WIN
             </div>
           </div>
           <div class="absolute -top-2 left-1/2 -translate-x-1/2 w-0 h-0 border-l-[10px] border-l-transparent border-r-[10px] border-r-transparent border-t-[18px] border-t-yellow-300"></div>
         </div>
 
-        <button id="spinNowBtn" onclick="spinFortuneWheel()" class="w-full py-3 rounded-full bg-gradient-to-r from-yellow-300 to-amber-500 text-slate-900 font-black text-sm shadow-lg active:scale-95 transition">
-          SPIN NOW (FREE)
+        <div class="bg-black/25 border border-emerald-300/25 rounded-2xl p-2.5 text-left text-[11px] space-y-1.5 mb-3">
+          <div class="flex items-center justify-between">
+            <span>Add ₹300 → <strong>5 Spins</strong> (₹25–₹35)</span>
+            <span id="spinTier1Count" class="bg-white/15 px-2 py-0.5 rounded-full font-black text-[10px]">0</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span>Add ₹500 → <strong>10 Spins</strong> (₹35–₹47)</span>
+            <span id="spinTier2Count" class="bg-white/15 px-2 py-0.5 rounded-full font-black text-[10px]">0</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span>Add ₹1000 → <strong>15 Spins</strong> (₹45–₹60)</span>
+            <span id="spinTier3Count" class="bg-white/15 px-2 py-0.5 rounded-full font-black text-[10px]">0</span>
+          </div>
+          <div class="pt-1 border-t border-white/15 flex items-center justify-between text-[10px] text-emerald-200">
+            <span>Next spin progress (₹300 goal)</span>
+            <strong id="spinCarryoverText" class="text-yellow-300">₹0 / ₹300</strong>
+          </div>
+        </div>
+
+        <button id="spinNowBtn" onclick="handleSpinButtonClick()" class="w-full py-3 rounded-full bg-gradient-to-r from-yellow-300 to-amber-500 text-slate-900 font-black text-sm shadow-lg active:scale-95 transition">
+          Deposit to Unlock Spins
         </button>
       </div>
     </div>
@@ -2074,27 +2220,33 @@
       </div>
     </div>
 
-    <!-- Offer Modal: Add ₹200 -> Get ₹100 Bonus (One-Time) -->
+    <!-- Activity Offer Modal: Add ₹200 -> Get ₹100 Bonus (Deposit Progress Tracked) -->
     <div id="mysteriousGiftModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
-      <div class="w-full max-w-[360px] bg-gradient-to-b from-[#064e3b] to-[#022c22] rounded-3xl p-5 text-white text-center shadow-2xl border border-emerald-400/30">
-        <div class="text-4xl mb-2">💸</div>
+      <div class="w-full max-w-[365px] bg-gradient-to-b from-[#064e3b] to-[#022c22] rounded-3xl p-5 text-white text-center shadow-2xl border border-emerald-400/30">
+        <div class="text-4xl mb-1.5">💸</div>
         <h3 class="text-lg font-black text-yellow-300">Add ₹200 • Get ₹100 Bonus</h3>
-        <p class="text-xs text-emerald-100 mt-1">
-          Ek account par sirf <strong>1 baar</strong> valid. ₹200 add/deduct karke turant ₹100 bonus lo.
+        <p id="offer200StatusMsg" class="text-xs text-emerald-100 mt-1">
+          ₹200 deposit poora karein aur turant <strong>+₹100 bonus</strong> apne wallet me paayein!
         </p>
 
-        <div class="mt-3 bg-white/10 border border-emerald-300/25 rounded-2xl p-3 text-left text-xs space-y-1">
-          <div class="flex justify-between"><span>Required Add Amount</span><strong class="text-yellow-300">₹200.00</strong></div>
-          <div class="flex justify-between"><span>Instant Bonus</span><strong class="text-emerald-300">+₹100.00</strong></div>
-          <div class="flex justify-between"><span>Claim Limit</span><strong>1 Time Only</strong></div>
+        <div class="mt-3.5 bg-white/10 border border-emerald-300/25 rounded-2xl p-3 text-left text-xs space-y-2">
+          <div class="flex justify-between items-center">
+            <span>Aapka Approved Deposit</span>
+            <strong id="offer200ProgressText" class="text-yellow-300">₹0 / ₹200</strong>
+          </div>
+          <div class="w-full h-2.5 bg-black/30 rounded-full overflow-hidden">
+            <div id="offer200ProgressBar" class="h-full bg-gradient-to-r from-yellow-300 to-[#12c269] rounded-full transition-all duration-300" style="width: 0%;"></div>
+          </div>
+          <div class="flex justify-between"><span>Bonus Amount</span><strong class="text-emerald-300">+₹100.00 (Free)</strong></div>
+          <div class="flex justify-between"><span>Note</span><strong class="text-white/90">₹200 ya zyada par 1 baar</strong></div>
         </div>
 
         <div class="grid grid-cols-2 gap-2.5 mt-4">
           <button onclick="closeModal('mysteriousGiftModal')" class="py-2.5 rounded-full bg-white/15 text-white font-bold text-xs">
             Close
           </button>
-          <button id="claimOffer200Btn" onclick="claimOffer200Bonus()" class="py-2.5 rounded-full bg-gradient-to-r from-yellow-300 to-amber-500 text-slate-900 font-black text-xs shadow">
-            Add ₹200 &amp; Get ₹100
+          <button id="claimOffer200Btn" onclick="handleOffer200Action()" class="py-2.5 rounded-full bg-gradient-to-r from-yellow-300 to-amber-500 text-slate-900 font-black text-xs shadow active:scale-95 transition">
+            Deposit ₹200
           </button>
         </div>
       </div>
@@ -2111,7 +2263,8 @@
       set,
       update,
       get,
-      onValue
+      onValue,
+      runTransaction
     } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
     import {
       getAuth,
@@ -2146,13 +2299,42 @@
     const auth = getAuth(app);
     window.yaarWinDb = db;
     window.yaarWinAuth = auth;
-    const APP_BUILD_VERSION = "2026.12.21.1";
+    const APP_BUILD_VERSION = "2026.12.28.1";
 
     const liveStateRef = ref(db, "yaarwin/liveState");
+    const liveLocksRef = ref(db, "yaarwin/liveState/locks");
     const withdrawalsRef = ref(db, "yaarwin/withdrawals");
     const depositsRef = ref(db, "yaarwin/deposits");
     const qrConfigRef = ref(db, "yaarwin/qrConfig");
     let activeUserProfileUnsub = null;
+
+    // Live Firebase server time offset for exact Admin <-> User WinGo timer lockstep
+    window.serverTimeOffsetMs = 0;
+    onValue(ref(db, ".info/serverTimeOffset"), (snap) => {
+      const off = Number(snap.val());
+      if (Number.isFinite(off)) {
+        window.serverTimeOffsetMs = off;
+      }
+    });
+
+    // Dedicated real-time lock listener — never blocked by user bet source changes
+    onValue(liveLocksRef, (snap) => {
+      const locks = snap.val() || {};
+      if (typeof window.applyDirectLocksFromRTDB === "function") {
+        window.applyDirectLocksFromRTDB(locks);
+      }
+    });
+
+    window.fetchModeLockFromRTDB = async function (modeKey) {
+      if (!modeKey) return null;
+      try {
+        const snap = await get(ref(db, `yaarwin/liveState/locks/${modeKey}`));
+        return snap.exists() ? snap.val() : null;
+      } catch (err) {
+        console.warn("Lock fetch skipped:", err);
+        return null;
+      }
+    };
 
     window.pushStateToRTDB = function (stateObj) {
       if (!stateObj) return;
@@ -2166,13 +2348,8 @@
       update(liveStateRef, patch).catch((err) => console.error("User RTDB state push error:", err));
     };
 
-    window.clearModeLockInRTDB = function (modeKey) {
-      if (!modeKey) return;
-      update(ref(db, `yaarwin/liveState/locks/${modeKey}`), {
-        lockedNumber: null,
-        lockedSize: null,
-        clearedAt: Date.now()
-      }).catch((err) => console.warn("Lock clear skipped:", err));
+    window.clearModeLockInRTDB = function () {
+      // Locks are period-scoped so one user client never clears Admin locks for other users.
     };
 
     window.attachLiveUserProfileListener = function (uid) {
@@ -2249,20 +2426,24 @@
 
     window.pushUserProfileToRTDB = function (userObj) {
       if (!userObj || !userObj.uid) return;
+      const ts = Date.now();
       update(ref(db, `yaarwin/users/${userObj.uid}`), {
         ...userObj,
-        rtdbSyncedAt: Date.now()
+        rtdbSyncedAt: ts,
+        updatedAt: ts
       }).catch((err) => console.error("User RTDB profile push error:", err));
     };
 
     window.saveAllUserDataToDB = async function (payload) {
       if (!payload || !payload.uid) return;
       const { uid, mainWallet, safeVault, userBets, transactionHistory, depositHistory, withdrawHistory } = payload;
+      const ts = Date.now();
 
       await update(ref(db, `yaarwin/users/${uid}`), {
         mainWallet: Number(mainWallet) || 0,
         safeVault: Number(safeVault) || 0,
-        updatedAt: Date.now()
+        rtdbSyncedAt: ts,
+        updatedAt: ts
       });
 
       if (Array.isArray(userBets)) {
@@ -2292,12 +2473,48 @@
 
     onValue(liveStateRef, (snap) => {
       const remote = snap.val();
-      if (!remote || remote.source === "user") return;
-      localStorage.setItem("yaarwin_live_bridge_v1", JSON.stringify(remote));
+      if (!remote) return;
+      if (remote.locks && typeof window.applyDirectLocksFromRTDB === "function") {
+        window.applyDirectLocksFromRTDB(remote.locks);
+      }
+      if (remote.maintenance && typeof window.applyMaintenanceMode === "function") {
+        window.applyMaintenanceMode(remote.maintenance);
+      }
+      if (remote.source === "user") return;
       if (typeof window.applyIncomingBridgeState === "function") {
         window.applyIncomingBridgeState(remote);
       }
     });
+
+    onValue(ref(db, "yaarwin/maintenance"), (snap) => {
+      const m = snap.val();
+      if (m && typeof window.applyMaintenanceMode === "function") {
+        window.applyMaintenanceMode(m);
+      }
+    });
+
+    window.recheckMaintenanceStatus = async function () {
+      try {
+        const [mSnap, lSnap] = await Promise.all([
+          get(ref(db, "yaarwin/maintenance")).catch(() => null),
+          get(ref(db, "yaarwin/liveState/maintenance")).catch(() => null),
+        ]);
+        const mVal = mSnap && mSnap.exists() ? mSnap.val() : null;
+        const lVal = lSnap && lSnap.exists() ? lSnap.val() : null;
+        if (mVal && typeof window.applyMaintenanceMode === "function") window.applyMaintenanceMode(mVal);
+        if (lVal && typeof window.applyMaintenanceMode === "function") window.applyMaintenanceMode(lVal);
+        const latest =
+          mVal && lVal
+            ? Number(mVal.updatedAt || 0) >= Number(lVal.updatedAt || 0) ? mVal : lVal
+            : mVal || lVal;
+        const stillOn = Boolean(latest && latest.enabled);
+        if (typeof showToast === "function") {
+          showToast(stillOn ? "Maintenance abhi chalu hai. Thodi der baad check karein." : "Website ab LIVE hai!");
+        }
+      } catch (_) {
+        if (typeof showToast === "function") showToast("Connection check failed. Dobara try karein.");
+      }
+    };
 
     onValue(withdrawalsRef, (snap) => {
       const val = snap.val() || {};
@@ -2419,13 +2636,188 @@
       return { code, amount };
     };
 
-    window.saveCheckInToRTDB = async function (uid, checkInObj, newBalance) {
-      if (!uid) return;
-      await update(ref(db, `yaarwin/users/${uid}`), {
-        checkIn: checkInObj,
-        mainWallet: Number(newBalance) || 0,
-        rtdbSyncedAt: Date.now()
+    window.saveCheckInToRTDB = async function (uid, todayKey, yesterdayKey, rewardsArr) {
+      if (!uid) return { committed: false };
+      let outcome = { alreadyClaimed: false, reward: 0, streak: 0, mainWallet: 0, checkIn: null };
+      const userRef = ref(db, `yaarwin/users/${uid}`);
+      const res = await runTransaction(userRef, (curr) => {
+        if (!curr || typeof curr !== "object") return curr;
+        const ci = (curr.checkIn && typeof curr.checkIn === "object") ? curr.checkIn : { lastDate: "", streak: 0, totalBonus: 0 };
+        if (ci.lastDate === todayKey) {
+          outcome = { alreadyClaimed: true, reward: 0, streak: Number(ci.streak || 0), mainWallet: Number(curr.mainWallet || 0), checkIn: ci };
+          return; // abort
+        }
+        const prevStreak = ci.lastDate === yesterdayKey ? Number(ci.streak || 0) : 0;
+        const nextStreak = prevStreak + 1;
+        const reward = Number(rewardsArr[(nextStreak - 1) % rewardsArr.length] || 5);
+        const nextWallet = +(Number(curr.mainWallet || 0) + reward).toFixed(2);
+        const nextCheckIn = {
+          lastDate: todayKey,
+          streak: nextStreak,
+          totalBonus: +(Number(ci.totalBonus || 0) + reward).toFixed(2),
+        };
+        const ts = Date.now();
+        outcome = { alreadyClaimed: false, reward, streak: nextStreak, mainWallet: nextWallet, checkIn: nextCheckIn, ts };
+        return {
+          ...curr,
+          mainWallet: nextWallet,
+          checkIn: nextCheckIn,
+          rtdbSyncedAt: ts,
+          updatedAt: ts,
+        };
       });
+      return { committed: res.committed, ...outcome };
+    };
+
+    window.claimOffer200InRTDB = async function (uid, approvedTotal) {
+      if (!uid) return { committed: false };
+      let outcome = { alreadyClaimed: false, notEligible: false, mainWallet: 0, totalDeposited: 0, ts: 0 };
+      const userRef = ref(db, `yaarwin/users/${uid}`);
+      const res = await runTransaction(userRef, (curr) => {
+        if (!curr || typeof curr !== "object") return curr;
+        const bonuses = (curr.bonuses && typeof curr.bonuses === "object") ? { ...curr.bonuses } : {};
+        if (bonuses.add200Claimed) {
+          outcome = { alreadyClaimed: true, notEligible: false, mainWallet: Number(curr.mainWallet || 0), totalDeposited: Number(curr.totalDeposited || 0), ts: 0 };
+          return;
+        }
+        const totalDep = Math.max(Number(curr.totalDeposited || 0), Number(approvedTotal || 0));
+        if (totalDep < 200) {
+          outcome = { alreadyClaimed: false, notEligible: true, mainWallet: Number(curr.mainWallet || 0), totalDeposited: totalDep, ts: 0 };
+          return;
+        }
+        const nextWallet = +(Number(curr.mainWallet || 0) + 100).toFixed(2);
+        const ts = Date.now();
+        bonuses.add200Claimed = true;
+        bonuses.add200ClaimedAt = ts;
+        outcome = { alreadyClaimed: false, notEligible: false, mainWallet: nextWallet, totalDeposited: totalDep, bonuses, ts };
+        return {
+          ...curr,
+          mainWallet: nextWallet,
+          totalDeposited: totalDep,
+          bonuses,
+          rtdbSyncedAt: ts,
+          updatedAt: ts,
+        };
+      });
+      return { committed: res.committed, ...outcome };
+    };
+
+    window.syncSpinCreditsFromDepositsInRTDB = async function (uid, approvedDeposits) {
+      if (!uid || !Array.isArray(approvedDeposits) || approvedDeposits.length === 0) return null;
+      const userRef = ref(db, `yaarwin/users/${uid}`);
+      let grantedAny = false;
+      let latestSpinData = null;
+      await runTransaction(userRef, (curr) => {
+        if (!curr || typeof curr !== "object") return curr;
+        const sd = (curr.spinData && typeof curr.spinData === "object") ? { ...curr.spinData } : {};
+        const processed = (sd.processedDeposits && typeof sd.processedDeposits === "object") ? { ...sd.processedDeposits } : {};
+        let t1 = Number(sd.t1 || 0);
+        let t2 = Number(sd.t2 || 0);
+        let t3 = Number(sd.t3 || 0);
+        let carryover = Number(sd.carryover || 0);
+        let added = false;
+
+        approvedDeposits.forEach((dep) => {
+          const orderId = String(dep.orderId || dep.id || "").trim();
+          if (!orderId || processed[orderId]) return;
+          const amt = Number(dep.baseAmt ?? dep.amount ?? 0);
+          if (amt <= 0) return;
+          processed[orderId] = amt;
+          added = true;
+          if (amt >= 1000) {
+            t3 += 15;
+          } else if (amt >= 500) {
+            t2 += 10;
+          } else if (amt >= 300) {
+            t1 += 5;
+          } else {
+            carryover = +(carryover + amt).toFixed(2);
+            if (carryover >= 1000) {
+              t3 += 15;
+              carryover = +(carryover - 1000).toFixed(2);
+            } else if (carryover >= 500) {
+              t2 += 10;
+              carryover = +(carryover - 500).toFixed(2);
+            } else if (carryover >= 300) {
+              t1 += 5;
+              carryover = +(carryover - 300).toFixed(2);
+            }
+          }
+        });
+
+        if (!added) return;
+        grantedAny = true;
+        const ts = Date.now();
+        latestSpinData = {
+          t1,
+          t2,
+          t3,
+          carryover,
+          processedDeposits: processed,
+          updatedAt: ts,
+        };
+        return {
+          ...curr,
+          spinData: latestSpinData,
+          rtdbSyncedAt: ts,
+          updatedAt: ts,
+        };
+      });
+      return grantedAny ? latestSpinData : null;
+    };
+
+    window.consumeSpinAndRewardInRTDB = async function (uid) {
+      if (!uid) return { committed: false, noSpins: true };
+      let outcome = { noSpins: true, reward: 0, tierLabel: "", mainWallet: 0, spinData: null, ts: 0 };
+      const userRef = ref(db, `yaarwin/users/${uid}`);
+      const res = await runTransaction(userRef, (curr) => {
+        if (!curr || typeof curr !== "object") return curr;
+        const sd = (curr.spinData && typeof curr.spinData === "object") ? { ...curr.spinData } : {};
+        let t1 = Math.max(0, Number(sd.t1 || 0));
+        let t2 = Math.max(0, Number(sd.t2 || 0));
+        let t3 = Math.max(0, Number(sd.t3 || 0));
+        let reward = 0;
+        let tierLabel = "";
+        const randInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+
+        if (t3 > 0) {
+          t3 -= 1;
+          reward = randInt(45, 60);
+          tierLabel = "₹1000 Tier";
+        } else if (t2 > 0) {
+          t2 -= 1;
+          reward = randInt(35, 47);
+          tierLabel = "₹500 Tier";
+        } else if (t1 > 0) {
+          t1 -= 1;
+          reward = randInt(25, 35);
+          tierLabel = "₹300 Tier";
+        } else {
+          outcome = { noSpins: true, reward: 0, tierLabel: "", mainWallet: Number(curr.mainWallet || 0), spinData: sd, ts: 0 };
+          return;
+        }
+
+        const nextWallet = +(Number(curr.mainWallet || 0) + reward).toFixed(2);
+        const ts = Date.now();
+        const nextSpinData = {
+          ...sd,
+          t1,
+          t2,
+          t3,
+          carryover: Number(sd.carryover || 0),
+          totalWon: +(Number(sd.totalWon || 0) + reward).toFixed(2),
+          updatedAt: ts,
+        };
+        outcome = { noSpins: false, reward, tierLabel, mainWallet: nextWallet, spinData: nextSpinData, ts };
+        return {
+          ...curr,
+          mainWallet: nextWallet,
+          spinData: nextSpinData,
+          rtdbSyncedAt: ts,
+          updatedAt: ts,
+        };
+      });
+      return { committed: res.committed, ...outcome };
     };
 
     function renderAdminBanner(payload) {
@@ -2885,6 +3277,9 @@
     function syncUserWalletToAdminBridge(reasonText) {
       if (!window.isYaarWinAuthenticated) return;
       const balDiff = +(walletBalance - lastSyncedWalletBalance).toFixed(2);
+      const nowTs = Date.now();
+      lastLocalWalletWriteAt = nowTs;
+      lastProfileRtdbSyncedAt = Math.max(lastProfileRtdbSyncedAt, nowTs);
       const userObj = {
         uid: currentUserUid,
         username: currentUserName,
@@ -2893,20 +3288,10 @@
         vip: currentUserVip || 'VIP0',
         mainWallet: walletBalance,
         safeVault: safeBalance,
+        totalDeposited: currentUserTotalDeposited,
+        totalBet: currentUserTotalBet,
         status: currentUserStatus,
       };
-      writeBridgeState(st => {
-        st.users = st.users || [];
-        let u = st.users.find(x => x.uid === currentUserUid);
-        if (!u) {
-          st.users.unshift({ ...userObj });
-        } else {
-          u.mainWallet = walletBalance;
-          u.safeVault = safeBalance;
-          if (currentUserEmail) u.email = currentUserEmail;
-          if (currentUserPhone) u.phone = currentUserPhone;
-        }
-      });
       if (typeof window.pushUserProfileToRTDB === 'function') {
         window.pushUserProfileToRTDB(userObj);
       }
@@ -2958,6 +3343,18 @@
     }
 
     let lastWalletSignalAt = 0;
+    let lastLocalWalletWriteAt = 0;
+    let lastProfileRtdbSyncedAt = 0;
+
+    window.applyDirectLocksFromRTDB = function (locksObj) {
+      if (!locksObj || typeof locksObj !== 'object') return;
+      Object.keys(locksObj).forEach((mKey) => {
+        if (locksObj[mKey] && typeof locksObj[mKey] === 'object') {
+          lastAdminLockState[mKey] = locksObj[mKey];
+        }
+      });
+    };
+
     function flashWalletUpdatedUI() {
       ['walletBalanceDisplay', 'accountTotalBalance', 'depositViewBalance', 'withdrawAvailText'].forEach(id => {
         const el = document.getElementById(id);
@@ -2970,6 +3367,19 @@
     window.applyRemoteUserProfileUpdate = function (profile, sourceTag) {
       if (!window.isYaarWinAuthenticated || !profile || !currentUserUid) return;
       if (profile.uid && String(profile.uid) !== String(currentUserUid)) return;
+      // Never allow stale localStorage bridge snapshots to overwrite live RTDB wallet balance
+      if (sourceTag === 'bridge_users') return;
+
+      const profTs = Number(profile.rtdbSyncedAt || profile.updatedAt || profile.at || 0);
+      if (sourceTag === 'wallet_signal') {
+        if (profTs <= lastProfileRtdbSyncedAt || profTs <= lastLocalWalletWriteAt) return;
+      } else if (profTs > 0 && lastLocalWalletWriteAt > 0 && profTs < lastLocalWalletWriteAt) {
+        return;
+      }
+      if (profTs > lastProfileRtdbSyncedAt) {
+        lastProfileRtdbSyncedAt = profTs;
+      }
+
       let changed = false;
       let walletDelta = 0;
       let safeChanged = false;
@@ -3014,7 +3424,10 @@
         changed = true;
       }
       if (profile.totalDeposited !== undefined && Number.isFinite(Number(profile.totalDeposited))) {
-        currentUserTotalDeposited = Number(profile.totalDeposited);
+        if (Number(profile.totalDeposited) !== currentUserTotalDeposited) {
+          currentUserTotalDeposited = Number(profile.totalDeposited);
+          changed = true;
+        }
       }
       if (profile.totalBet !== undefined && Number.isFinite(Number(profile.totalBet))) {
         currentUserTotalBet = Number(profile.totalBet);
@@ -3023,11 +3436,19 @@
         currentUserCheckIn = profile.checkIn;
         changed = true;
       }
+      if (profile.bonuses && typeof profile.bonuses === 'object') {
+        currentUserBonuses = { ...profile.bonuses };
+        changed = true;
+      }
+      if (profile.spinData && typeof profile.spinData === 'object') {
+        currentUserSpinData = { ...profile.spinData };
+        changed = true;
+      }
       if (changed) {
         updateWalletUI();
         if (walletDelta !== 0 || safeChanged) {
           flashWalletUpdatedUI();
-          if (sourceTag !== 'local_init') {
+          if (sourceTag !== 'local_init' && sourceTag !== 'rtdb_pull') {
             if (walletDelta !== 0) {
               const sign = walletDelta > 0 ? '+' : '-';
               showToast(`Wallet updated: ${formatCurrency(walletBalance)} (${sign}${formatCurrency(Math.abs(walletDelta))})`);
@@ -3037,7 +3458,8 @@
           }
         }
         if (typeof refreshVipAndCheckInUI === 'function') refreshVipAndCheckInUI(false);
-        // Save to localStorage ONLY — never echo remote updates back to RTDB
+        if (typeof refreshOffer200Ui === 'function') refreshOffer200Ui();
+        if (typeof refreshWheelUi === 'function') refreshWheelUi();
         saveYaarWinUiState(true);
       }
     };
@@ -3062,33 +3484,105 @@
         }
       });
       if (changed) {
-        saveYaarWinUiState();
+        saveYaarWinUiState(true);
         renderHistoryTables();
       }
     };
 
     window.syncRemoteDeposits = function (list) {
-      if (!Array.isArray(list)) return;
+      if (!Array.isArray(list) || !currentUserUid) return;
       let changed = false;
+      const myApprovedRemote = [];
+      let remoteApprovedSum = 0;
+
       list.forEach(remoteDep => {
-        if (remoteDep && remoteDep.uid === currentUserUid) {
+        if (remoteDep && String(remoteDep.uid) === String(currentUserUid)) {
+          if (remoteDep.status === 'Approved' || remoteDep.status === 'Success') {
+            myApprovedRemote.push(remoteDep);
+            remoteApprovedSum += Number(remoteDep.baseAmt ?? remoteDep.amount ?? 0);
+          }
           const localMatch = depositHistory.find(d => d.id === remoteDep.orderId);
           if (localMatch && remoteDep.status && localMatch.status !== remoteDep.status) {
             localMatch.status = remoteDep.status;
             changed = true;
             showToast(`Deposit ${remoteDep.orderId} ${remoteDep.status}!`);
+          } else if (!localMatch && remoteDep.orderId) {
+            depositHistory.unshift({
+              id: remoteDep.orderId,
+              method: remoteDep.method || 'UPI-QR',
+              utr: remoteDep.utr || '',
+              amount: Number(remoteDep.baseAmt ?? remoteDep.amount ?? 0),
+              bonus: Number(remoteDep.bonus || 0),
+              status: remoteDep.status || 'Pending',
+              time: remoteDep.time || '',
+            });
+            changed = true;
           }
         }
       });
+
+      if (remoteApprovedSum > currentUserTotalDeposited) {
+        currentUserTotalDeposited = +remoteApprovedSum.toFixed(2);
+        changed = true;
+      }
+
+      if (myApprovedRemote.length > 0 && typeof window.syncSpinCreditsFromDepositsInRTDB === 'function') {
+        window.syncSpinCreditsFromDepositsInRTDB(currentUserUid, myApprovedRemote)
+          .then((updatedSpinData) => {
+            if (updatedSpinData) {
+              currentUserSpinData = updatedSpinData;
+              if (typeof refreshWheelUi === 'function') refreshWheelUi();
+            }
+          })
+          .catch(() => {});
+      }
+
       if (changed) {
-        saveYaarWinUiState();
+        saveYaarWinUiState(true);
         renderHistoryTables();
-        if (typeof refreshVipAndCheckInUI === 'function') refreshVipAndCheckInUI(true);
+        if (typeof refreshVipAndCheckInUI === 'function') refreshVipAndCheckInUI(false);
+        if (typeof refreshOffer200Ui === 'function') refreshOffer200Ui();
+        if (typeof refreshWheelUi === 'function') refreshWheelUi();
+      }
+    };
+
+    let lastMaintenanceUpdatedAt = 0;
+    window.applyMaintenanceMode = function (m) {
+      if (!m || typeof m !== 'object') return;
+      const ts = Number(m.updatedAt || 0);
+      if (ts > 0 && ts < lastMaintenanceUpdatedAt) return;
+      if (ts > lastMaintenanceUpdatedAt) lastMaintenanceUpdatedAt = ts;
+
+      const overlay = document.getElementById('maintenanceOverlay');
+      if (!overlay) return;
+      const titleEl = document.getElementById('maintenanceTitleText');
+      const msgEl = document.getElementById('maintenanceMsgText');
+      const etaWrap = document.getElementById('maintenanceEtaWrap');
+      const etaEl = document.getElementById('maintenanceEtaText');
+
+      if (m.enabled) {
+        if (titleEl) titleEl.textContent = m.title || 'Under Maintenance';
+        if (msgEl) msgEl.textContent = m.message || 'Website abhi upgrade ho rahi hai. Thodi der baad dubara try karein — aapka balance poori tarah safe hai.';
+        if (etaWrap && etaEl) {
+          const eta = String(m.eta || '').trim();
+          if (eta) {
+            etaEl.textContent = eta;
+            etaWrap.classList.remove('hidden');
+          } else {
+            etaWrap.classList.add('hidden');
+          }
+        }
+        overlay.classList.remove('hidden');
+      } else {
+        overlay.classList.add('hidden');
       }
     };
 
     window.applyIncomingBridgeState = function (st) {
       if (!st) return;
+      if (st.maintenance && typeof window.applyMaintenanceMode === 'function') {
+        window.applyMaintenanceMode(st.maintenance);
+      }
       if (st.lastFinanceReset && st.lastFinanceReset.at) {
         const resetKey = 'yaarwin_last_finance_reset_at';
         const seenAt = Number(localStorage.getItem(resetKey) || 0);
@@ -3098,12 +3592,12 @@
           const scope = st.lastFinanceReset.scope || 'both';
           if (scope === 'both' || scope === 'deposits') depositHistory = [];
           if (scope === 'both' || scope === 'withdrawals') withdrawHistory = [];
-          saveYaarWinUiState();
+          saveYaarWinUiState(true);
           renderHistoryTables();
         }
       }
       if (st.locks) {
-        lastAdminLockState = st.locks;
+        window.applyDirectLocksFromRTDB(st.locks);
       }
       if (st.config) {
         adminGatewayConfig = { ...adminGatewayConfig, ...st.config };
@@ -3122,17 +3616,12 @@
       }
       if (st.walletSignal && st.walletSignal.uid && String(st.walletSignal.uid) === String(currentUserUid)) {
         const sigAt = Number(st.walletSignal.at || 0);
-        if (sigAt > lastWalletSignalAt) {
+        const isFresh = (Date.now() - sigAt) < 60000;
+        if (isFresh && sigAt > lastWalletSignalAt && sigAt > lastLocalWalletWriteAt && sigAt > lastProfileRtdbSyncedAt) {
           lastWalletSignalAt = sigAt;
           if (typeof window.applyRemoteUserProfileUpdate === 'function') {
             window.applyRemoteUserProfileUpdate(st.walletSignal, 'wallet_signal');
           }
-        }
-      }
-      if (Array.isArray(st.users)) {
-        const matched = st.users.find(x => x.uid === currentUserUid);
-        if (matched && typeof window.applyRemoteUserProfileUpdate === 'function') {
-          window.applyRemoteUserProfileUpdate(matched, 'bridge_users');
         }
       }
     };
@@ -3141,8 +3630,6 @@
       const existing = readBridgeState();
       if (existing) {
         applyIncomingBridgeState(existing);
-      } else if (window.isYaarWinAuthenticated) {
-        syncUserWalletToAdminBridge('Initial Session Sync');
       }
 
       window.addEventListener('storage', (ev) => {
@@ -3158,11 +3645,6 @@
           }
         };
       }
-
-      setInterval(() => {
-        const latest = readBridgeState();
-        if (latest) applyIncomingBridgeState(latest);
-      }, 1500);
     }
 
     // ==================== GLOBAL APP STATE ====================
@@ -3240,14 +3722,9 @@
     let selectedBoardMultiplier = 1;
     let userBets = [];
 
-    let depositHistory = [
-      { id: 'DEP202612041140', method: 'UPI-QR', amount: 1000.00, bonus: 30.00, status: 'Success', time: '2026-12-04 11:40:12' },
-    ];
+    let depositHistory = [];
     let withdrawHistory = [];
-    let transactionHistory = [
-      { title: 'Welcome Recharge Bonus (+3%)', amount: '+₹30.00', type: 'credit', time: '2026-12-04 11:40:12' },
-      { title: 'UPI-QR Deposit', amount: '+₹0.00', type: 'credit', time: '2026-12-04 11:40:12' },
-    ];
+    let transactionHistory = [];
 
     let qrPendingAmount = 0;
     let qrPendingBonus = 0;
@@ -3327,6 +3804,7 @@
     }
 
     function openMysteriousGiftModal() {
+      if (typeof refreshOffer200Ui === 'function') refreshOffer200Ui();
       document.getElementById('mysteriousGiftModal').classList.remove('hidden');
     }
 
@@ -3360,6 +3838,7 @@
       document.getElementById('homeView').classList.add('hidden');
       document.getElementById('winGoView').classList.add('hidden');
       document.getElementById('accountView').classList.add('hidden');
+      document.getElementById('promotionView')?.classList.add('hidden');
       document.getElementById('depositView').classList.add('hidden');
       document.getElementById('qrPaymentView').classList.add('hidden');
     }
@@ -3388,19 +3867,36 @@
       document.getElementById('accountView').classList.remove('hidden');
       lastActiveScreen = 'account';
       updateWalletUI();
+      if (typeof refreshVipAndCheckInUI === 'function') refreshVipAndCheckInUI(false);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    function openDepositModal() {
+    function switchToPromotion() {
+      hideAllViews();
+      document.getElementById('promotionView')?.classList.remove('hidden');
+      lastActiveScreen = 'promotion';
+      if (typeof refreshVipAndCheckInUI === 'function') refreshVipAndCheckInUI(false);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openDepositModal(prefillAmount) {
       hideAllViews();
       document.getElementById('depositView').classList.remove('hidden');
       updateWalletUI();
+      if (prefillAmount && Number(prefillAmount) >= 100) {
+        const inp = document.getElementById('depositAmountInput');
+        if (inp) {
+          inp.value = String(Math.ceil(Number(prefillAmount)));
+          onDepositInputChange();
+        }
+      }
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function closeDepositView() {
       if (lastActiveScreen === 'wingo') switchToWinGo(currentMode);
       else if (lastActiveScreen === 'account') switchToAccount();
+      else if (lastActiveScreen === 'promotion') switchToPromotion();
       else switchToHome();
     }
 
@@ -3499,55 +3995,124 @@
       }
     }
 
-    function startMasterGameLoop() {
-      setInterval(() => {
-        Object.keys(modeStates).forEach(modeKey => {
-          const st = modeStates[modeKey];
-          st.remaining -= 1;
-
-          if (modeKey === currentMode && st.remaining <= 5 && st.remaining > 0) {
-            playTickSound(880, 0.06);
-          }
-
-          if (st.remaining <= 0) {
-            settleModeRound(modeKey);
-            st.remaining = st.duration;
-          }
-        });
-
-        if (!document.getElementById('winGoView').classList.contains('hidden')) {
-          updateCountdownDisplay();
-        }
-      }, 1000);
+    // ==================== SYNCHRONIZED WINGO SERVER-TIME ENGINE ====================
+    function getServerNowMs() {
+      return Date.now() + (Number(window.serverTimeOffsetMs) || 0);
     }
 
-    function settleModeRound(modeKey) {
-      const st = modeStates[modeKey];
-      const latestBridge = readBridgeState();
-      const lockInfo = (latestBridge && latestBridge.locks && latestBridge.locks[modeKey]) ? latestBridge.locks[modeKey] : (lastAdminLockState[modeKey] || {});
-      let drawnNum = Math.floor(Math.random() * 10);
-      if (lockInfo.lockedNumber !== null && lockInfo.lockedNumber !== undefined) {
-        drawnNum = Number(lockInfo.lockedNumber);
-      } else if (lockInfo.lockedSize === 'Big' || lockInfo.lockedSize === 'Small') {
-        const pool = lockInfo.lockedSize === 'Big' ? [5, 6, 7, 8, 9] : [0, 1, 2, 3, 4];
-        drawnNum = pool[Math.floor(Math.random() * pool.length)];
+    function getSyncedRoundState(durationSec) {
+      const nowSec = Math.floor(getServerNowMs() / 1000);
+      const periodIndex = Math.floor(nowSec / durationSec);
+      const remaining = durationSec - (nowSec % durationSec);
+      const d = new Date(periodIndex * durationSec * 1000);
+      const yyyy = d.getUTCFullYear();
+      const mm = String(d.getUTCMonth() + 1).padStart(2, '0');
+      const dd = String(d.getUTCDate()).padStart(2, '0');
+      const modeTag = durationSec === 30 ? '10005' : durationSec === 60 ? '10001' : durationSec === 180 ? '10002' : '10003';
+      const secOfDay = (periodIndex * durationSec) % 86400;
+      const seq = String(Math.floor(secOfDay / durationSec) + 1).padStart(4, '0');
+      const periodStr = `${yyyy}${mm}${dd}${modeTag}${seq}`;
+      return {
+        periodStr,
+        periodSeq: BigInt(periodStr),
+        remaining,
+      };
+    }
+
+    function deterministicPickFromPeriod(periodStr, pool) {
+      const arr = Array.isArray(pool) && pool.length ? pool : [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
+      let hash = 2166136261;
+      const s = String(periodStr || '0');
+      for (let i = 0; i < s.length; i++) {
+        hash ^= s.charCodeAt(i);
+        hash = Math.imul(hash, 16777619);
       }
-      if (lockInfo.lockedNumber !== null || lockInfo.lockedSize !== null) {
-        writeBridgeState(s => {
-          if (s.locks && s.locks[modeKey]) {
-            s.locks[modeKey].lockedNumber = null;
-            s.locks[modeKey].lockedSize = null;
+      return arr[Math.abs(hash) % arr.length];
+    }
+
+    let lastSettledPeriodByMode = {};
+    let lastTickSecByMode = {};
+
+    function startMasterGameLoop() {
+      // Immediately align all 4 modes to Firebase server clock
+      Object.keys(modeStates).forEach(modeKey => {
+        const st = modeStates[modeKey];
+        const synced = getSyncedRoundState(st.duration);
+        st.remaining = synced.remaining;
+        st.periodSeq = synced.periodSeq;
+        lastTickSecByMode[modeKey] = synced.remaining;
+        lastSettledPeriodByMode[modeKey] = synced.periodStr;
+      });
+      renderWinGoActiveMode();
+
+      setInterval(() => {
+        let shouldRedraw = false;
+        Object.keys(modeStates).forEach(modeKey => {
+          const st = modeStates[modeKey];
+          const synced = getSyncedRoundState(st.duration);
+          const prevPeriodStr = lastSettledPeriodByMode[modeKey];
+          const prevSec = lastTickSecByMode[modeKey];
+
+          // Period rolled over — settle the exact finished period!
+          if (prevPeriodStr && synced.periodStr !== prevPeriodStr) {
+            lastSettledPeriodByMode[modeKey] = synced.periodStr;
+            st.periodSeq = synced.periodSeq;
+            st.remaining = synced.remaining;
+            settleModeRound(modeKey, prevPeriodStr);
+            shouldRedraw = true;
+          } else {
+            st.remaining = synced.remaining;
+            st.periodSeq = synced.periodSeq;
+          }
+
+          if (synced.remaining !== prevSec) {
+            lastTickSecByMode[modeKey] = synced.remaining;
+            if (modeKey === currentMode && synced.remaining <= 5 && synced.remaining > 0) {
+              playTickSound(880, 0.06);
+            }
+            if (modeKey === currentMode) shouldRedraw = true;
           }
         });
-        if (typeof window.clearModeLockInRTDB === 'function') {
-          window.clearModeLockInRTDB(modeKey);
+
+        if (shouldRedraw && !document.getElementById('winGoView').classList.contains('hidden')) {
+          updateCountdownDisplay();
+        }
+      }, 250);
+    }
+
+    async function settleModeRound(modeKey, finishedPeriodArg) {
+      const st = modeStates[modeKey];
+      const finishedPeriod = String(finishedPeriodArg || st.periodSeq.toString());
+
+      // Always check the freshest lock directly from RTDB so Admin lock NEVER gets missed
+      let lockInfo = lastAdminLockState[modeKey] || {};
+      if (typeof window.fetchModeLockFromRTDB === 'function') {
+        const freshLock = await window.fetchModeLockFromRTDB(modeKey);
+        if (freshLock && typeof freshLock === 'object') {
+          lockInfo = freshLock;
+          lastAdminLockState[modeKey] = freshLock;
         }
       }
-      const finishedPeriod = st.periodSeq.toString();
 
-      st.history.unshift({ period: finishedPeriod, number: drawnNum });
-      if (st.history.length > 15) st.history.pop();
-      st.periodSeq += 1n;
+      const hasLockNum = lockInfo.lockedNumber !== null && lockInfo.lockedNumber !== undefined && lockInfo.lockedNumber !== '';
+      const hasLockSize = lockInfo.lockedSize === 'Big' || lockInfo.lockedSize === 'Small';
+      const lockPeriodMatches = !lockInfo.period || String(lockInfo.period) === finishedPeriod;
+
+      let drawnNum = deterministicPickFromPeriod(finishedPeriod, [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
+      if (lockPeriodMatches) {
+        if (hasLockNum) {
+          drawnNum = Number(lockInfo.lockedNumber);
+        } else if (hasLockSize) {
+          const pool = lockInfo.lockedSize === 'Big' ? [5, 6, 7, 8, 9] : [0, 1, 2, 3, 4];
+          drawnNum = deterministicPickFromPeriod(finishedPeriod, pool);
+        }
+      }
+
+      // Avoid duplicating same period in history
+      if (!st.history.some(r => String(r.period) === finishedPeriod)) {
+        st.history.unshift({ period: finishedPeriod, number: drawnNum });
+        if (st.history.length > 15) st.history.pop();
+      }
 
       const meta = getNumberMeta(drawnNum);
       if (typeof window.pushRoundResultToRTDB === 'function') {
@@ -3564,7 +4129,7 @@
       let hadBetOnRound = false;
 
       userBets.forEach(bet => {
-        if (bet.status === 'Pending' && bet.mode === modeKey && bet.period === finishedPeriod) {
+        if (bet.status === 'Pending' && bet.mode === modeKey && String(bet.period) === finishedPeriod) {
           hadBetOnRound = true;
           let multiplier = 0;
 
@@ -3592,7 +4157,8 @@
       });
 
       if (roundNetWin > 0) {
-        walletBalance += roundNetWin;
+        walletBalance = +(walletBalance + roundNetWin).toFixed(2);
+        lastLocalWalletWriteAt = Date.now();
         transactionHistory.unshift({
           title: `${modeKey} Win (#${finishedPeriod.slice(-4)})`,
           amount: `+${formatCurrency(roundNetWin)}`,
@@ -3601,6 +4167,9 @@
         });
         updateWalletUI();
         syncUserWalletToAdminBridge(`${modeKey} Win Settlement (#${finishedPeriod.slice(-4)})`);
+        saveYaarWinUiState();
+      } else if (hadBetOnRound) {
+        saveYaarWinUiState(true);
       }
 
       if (modeKey === currentMode) {
@@ -3763,7 +4332,8 @@
         return;
       }
 
-      walletBalance -= totalAmount;
+      walletBalance = +(walletBalance - totalAmount).toFixed(2);
+      lastLocalWalletWriteAt = Date.now();
       updateWalletUI();
 
       const periodStr = st.periodSeq.toString();
@@ -3786,7 +4356,7 @@
       });
       currentUserTotalBet = +(Number(currentUserTotalBet || 0) + totalAmount).toFixed(2);
       if (typeof refreshVipAndCheckInUI === 'function') {
-        refreshVipAndCheckInUI(true);
+        refreshVipAndCheckInUI(false);
       }
       pushUserBetToAdminPool(activeBet.type, activeBet.value, totalAmount);
       syncUserWalletToAdminBridge(`${currentMode} Bet (#${periodStr.slice(-4)} • ${activeBet.value})`);
@@ -4166,8 +4736,9 @@
         showToast('Invalid amount or insufficient wallet balance!');
         return;
       }
-      walletBalance -= amt;
-      safeBalance += amt;
+      walletBalance = +(walletBalance - amt).toFixed(2);
+      safeBalance = +(safeBalance + amt).toFixed(2);
+      lastLocalWalletWriteAt = Date.now();
       updateWalletUI();
       syncUserWalletToAdminBridge('Transferred In to Safe Vault');
       saveYaarWinUiState();
@@ -4181,8 +4752,9 @@
         showToast('Insufficient Safe Vault balance!');
         return;
       }
-      safeBalance -= amt;
-      walletBalance += amt;
+      safeBalance = +(safeBalance - amt).toFixed(2);
+      walletBalance = +(walletBalance + amt).toFixed(2);
+      lastLocalWalletWriteAt = Date.now();
       updateWalletUI();
       syncUserWalletToAdminBridge('Transferred Out from Safe Vault');
       saveYaarWinUiState();
@@ -4366,6 +4938,7 @@
       const nowStr = getFormattedNow();
 
       walletBalance = +(walletBalance - amt).toFixed(2);
+      lastLocalWalletWriteAt = Date.now();
       updateWalletUI();
 
       const wdRecord = {
@@ -4399,103 +4972,252 @@
       showToast(`Withdrawal ${wdId} submitted as Pending & synced to Admin Panel!`);
     }
 
-    // ==================== SPIN WHEEL & OFFER 200 ====================
+    // ==================== DEPOSIT-TIERED SPIN WHEEL & ADD ₹200 -> GET ₹100 ====================
+    let currentUserBonuses = { add200Claimed: false };
+    let currentUserSpinData = { t1: 0, t2: 0, t3: 0, carryover: 0, processedDeposits: {} };
+
+    function getApprovedDepositTotal() {
+      const fromHistory = depositHistory
+        .filter(d => d && (d.status === 'Approved' || d.status === 'Success'))
+        .reduce((s, d) => s + Number(d.amount || d.baseAmt || 0), 0);
+      return +Math.max(Number(currentUserTotalDeposited || 0), fromHistory).toFixed(2);
+    }
+
+    function getTotalSpinsLeft() {
+      return Math.max(0, Number(currentUserSpinData.t1 || 0))
+        + Math.max(0, Number(currentUserSpinData.t2 || 0))
+        + Math.max(0, Number(currentUserSpinData.t3 || 0));
+    }
+
+    function refreshWheelUi() {
+      const t1 = Math.max(0, Number(currentUserSpinData.t1 || 0));
+      const t2 = Math.max(0, Number(currentUserSpinData.t2 || 0));
+      const t3 = Math.max(0, Number(currentUserSpinData.t3 || 0));
+      const total = t1 + t2 + t3;
+      const carry = Math.max(0, Number(currentUserSpinData.carryover || 0));
+
+      const badge = document.getElementById('wheelSpinsLeftBadge');
+      const tierTxt = document.getElementById('wheelActiveTierText');
+      const c1 = document.getElementById('spinTier1Count');
+      const c2 = document.getElementById('spinTier2Count');
+      const c3 = document.getElementById('spinTier3Count');
+      const carryEl = document.getElementById('spinCarryoverText');
+      const btn = document.getElementById('spinNowBtn');
+      const homeBadge = document.getElementById('homeWheelSpinBadge');
+
+      if (badge) badge.textContent = `Spins Left: ${total}`;
+      if (c1) c1.textContent = `${t1} left`;
+      if (c2) c2.textContent = `${t2} left`;
+      if (c3) c3.textContent = `${t3} left`;
+      if (carryEl) carryEl.textContent = `₹${carry.toFixed(0)} / ₹300`;
+      if (homeBadge) homeBadge.textContent = total > 0 ? `${total} Spins →` : 'Spin →';
+
+      if (t3 > 0 && tierTxt) tierTxt.textContent = 'Active: ₹1000 Tier • Har spin par ₹45–₹60 guaranteed!';
+      else if (t2 > 0 && tierTxt) tierTxt.textContent = 'Active: ₹500 Tier • Har spin par ₹35–₹47 guaranteed!';
+      else if (t1 > 0 && tierTxt) tierTxt.textContent = 'Active: ₹300 Tier • Har spin par ₹25–₹35 guaranteed!';
+      else if (tierTxt) tierTxt.textContent = 'Add ₹300/₹500/₹1000 karke free spins unlock karein!';
+
+      if (btn) {
+        if (isSpinning) {
+          btn.disabled = true;
+          btn.textContent = 'SPINNING...';
+        } else if (total > 0) {
+          btn.disabled = false;
+          btn.textContent = `SPIN NOW (${total} Left)`;
+          btn.className = 'w-full py-3 rounded-full bg-gradient-to-r from-yellow-300 to-amber-500 text-slate-900 font-black text-sm shadow-lg active:scale-95 transition';
+        } else {
+          btn.disabled = false;
+          btn.textContent = 'Deposit to Unlock Spins';
+          btn.className = 'w-full py-3 rounded-full bg-white text-[#0b8a49] font-black text-sm shadow-lg active:scale-95 transition';
+        }
+      }
+    }
+
     function openWheelModal() {
+      refreshWheelUi();
       document.getElementById('wheelModal').classList.remove('hidden');
+    }
+
+    function handleSpinButtonClick() {
+      if (isSpinning) return;
+      if (getTotalSpinsLeft() <= 0) {
+        closeModal('wheelModal');
+        const rem = Math.max(100, 300 - Number(currentUserSpinData.carryover || 0));
+        openDepositModal(rem < 300 ? rem : 300);
+        showToast('₹300 deposit par 5, ₹500 par 10, ₹1000 par 15 free spins milte hain!');
+        return;
+      }
+      spinFortuneWheel();
     }
 
     let wheelRotation = 0;
     let isSpinning = false;
-    function spinFortuneWheel() {
+    async function spinFortuneWheel() {
       if (isSpinning) return;
+      if (!window.isYaarWinAuthenticated || !currentUserUid) {
+        showToast('Pehle login karein.');
+        return;
+      }
+      if (getTotalSpinsLeft() <= 0) {
+        refreshWheelUi();
+        showToast('Koi free spin bacha nahi hai. Deposit karke spins unlock karein!');
+        return;
+      }
+
       isSpinning = true;
-      const prizes = [28, 50, 100, 15, 500, 10];
-      const idx = Math.floor(Math.random() * prizes.length);
-      const reward = prizes[idx];
-      wheelRotation += 1440 + idx * 60;
+      refreshWheelUi();
 
-      const disc = document.getElementById('spinWheelDisc');
-      disc.style.transform = `rotate(${wheelRotation}deg)`;
-
-      setTimeout(() => {
-        walletBalance += reward;
-        updateWalletUI();
-        transactionHistory.unshift({
-          title: 'Wheel of Fortune Bonus',
-          amount: `+${formatCurrency(reward)}`,
-          type: 'credit',
-          time: new Date().toLocaleTimeString(),
-        });
-        syncUserWalletToAdminBridge('Wheel of Fortune Spin Bonus');
-        saveYaarWinUiState();
-        isSpinning = false;
-        showToast(`🎉 You won ${formatCurrency(reward)} from Wheel of Fortune!`);
-      }, 2600);
-    }
-
-    const OFFER_200_KEY = 'yaarwin_offer_200_claimed_v1';
-    function isOffer200Claimed() {
       try {
-        const map = JSON.parse(localStorage.getItem(OFFER_200_KEY) || '{}');
-        return Boolean(map[currentUserUid]);
-      } catch (_) {
-        return false;
+        // Atomically consume 1 spin & commit exact tier reward in RTDB BEFORE animating
+        const res = await window.consumeSpinAndRewardInRTDB(currentUserUid);
+        if (!res || res.noSpins || !res.committed) {
+          isSpinning = false;
+          refreshWheelUi();
+          showToast('Koi free spin bacha nahi hai. Deposit karke spins unlock karein!');
+          return;
+        }
+
+        const idx = Math.floor(Math.random() * 6);
+        wheelRotation += 1440 + idx * 60;
+        const disc = document.getElementById('spinWheelDisc');
+        if (disc) disc.style.transform = `rotate(${wheelRotation}deg)`;
+
+        setTimeout(() => {
+          lastLocalWalletWriteAt = Math.max(lastLocalWalletWriteAt, res.ts || Date.now());
+          lastProfileRtdbSyncedAt = Math.max(lastProfileRtdbSyncedAt, res.ts || Date.now());
+          walletBalance = +Number(res.mainWallet).toFixed(2);
+          lastSyncedWalletBalance = walletBalance;
+          if (res.spinData) currentUserSpinData = res.spinData;
+
+          transactionHistory.unshift({
+            title: `Spin Wheel Bonus (${res.tierLabel})`,
+            amount: `+${formatCurrency(res.reward)}`,
+            type: 'credit',
+            time: getFormattedNow(),
+          });
+          updateWalletUI();
+          saveYaarWinUiState(true);
+          isSpinning = false;
+          refreshWheelUi();
+          showToast(`🎉 You won ${formatCurrency(res.reward)} (${res.tierLabel})!`);
+        }, 2550);
+      } catch (err) {
+        isSpinning = false;
+        refreshWheelUi();
+        showToast('Spin error: ' + (err?.message || 'Dobara try karein.'));
       }
     }
 
-    function markOffer200Claimed() {
-      try {
-        const map = JSON.parse(localStorage.getItem(OFFER_200_KEY) || '{}');
-        map[currentUserUid] = Date.now();
-        localStorage.setItem(OFFER_200_KEY, JSON.stringify(map));
-      } catch (_) {}
+    function isOffer200Claimed() {
+      return Boolean(currentUserBonuses && currentUserBonuses.add200Claimed);
     }
 
     function refreshOffer200Ui() {
       const btn = document.getElementById('claimOffer200Btn');
-      if (!btn) return;
-      if (isOffer200Claimed()) {
-        btn.disabled = true;
-        btn.textContent = 'Already Claimed';
-        btn.className = 'py-2.5 rounded-full bg-slate-400 text-white font-black text-xs cursor-not-allowed';
+      const statusMsg = document.getElementById('offer200StatusMsg');
+      const progTxt = document.getElementById('offer200ProgressText');
+      const progBar = document.getElementById('offer200ProgressBar');
+      const depTotal = getApprovedDepositTotal();
+      const clamped = Math.min(200, depTotal);
+      const pct = Math.min(100, Math.round((clamped / 200) * 100));
+      const rem = Math.max(0, +(200 - depTotal).toFixed(2));
+      const claimed = isOffer200Claimed();
+
+      if (progTxt) progTxt.textContent = `₹${depTotal.toLocaleString('en-IN')} / ₹200`;
+      if (progBar) progBar.style.width = `${claimed ? 100 : pct}%`;
+
+      if (claimed) {
+        if (statusMsg) statusMsg.innerHTML = '🎉 Aap apna <strong>₹100 bonus</strong> pehle hi claim kar chuke hain!';
+        if (btn) {
+          btn.disabled = true;
+          btn.textContent = 'Already Claimed ✓';
+          btn.className = 'py-2.5 rounded-full bg-slate-500 text-white font-black text-xs cursor-not-allowed';
+        }
+      } else if (depTotal >= 200) {
+        if (statusMsg) statusMsg.innerHTML = '🎉 Target complete! Ab niche click karke <strong>+₹100 bonus</strong> apne wallet me claim karein.';
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = 'Claim ₹100 Bonus';
+          btn.className = 'py-2.5 rounded-full bg-gradient-to-r from-[#20e07d] to-[#12c269] text-white font-black text-xs shadow active:scale-95 transition';
+        }
       } else {
-        btn.disabled = false;
-        btn.textContent = 'Add ₹200 & Get ₹100';
-        btn.className = 'py-2.5 rounded-full bg-gradient-to-r from-yellow-300 to-amber-500 text-slate-900 font-black text-xs shadow';
+        if (statusMsg) {
+          statusMsg.innerHTML = depTotal > 0
+            ? `Aapne <strong>₹${depTotal.toLocaleString('en-IN')}</strong> add kiya hai — <strong>₹${rem.toLocaleString('en-IN')} add aur karein</strong> ₹100 bonus paane ke liye!`
+            : '₹200 deposit poora karein aur turant <strong>+₹100 bonus</strong> apne wallet me paayein!';
+        }
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = depTotal > 0 ? `Add ₹${Math.ceil(rem)} More` : 'Deposit ₹200';
+          btn.className = 'py-2.5 rounded-full bg-gradient-to-r from-yellow-300 to-amber-500 text-slate-900 font-black text-xs shadow active:scale-95 transition';
+        }
       }
     }
 
-    function claimOffer200Bonus() {
+    function handleOffer200Action() {
       if (isOffer200Claimed()) {
         showToast('Ye ₹200 → ₹100 bonus offer pehle hi claim ho chuka hai.');
         refreshOffer200Ui();
         return;
       }
-      if (walletBalance < 200) {
-        showToast('Offer ke liye wallet me kam se kam ₹200 balance chahiye.');
+      const depTotal = getApprovedDepositTotal();
+      if (depTotal < 200) {
+        const rem = Math.max(100, Math.ceil(200 - depTotal));
+        closeModal('mysteriousGiftModal');
+        openDepositModal(rem);
+        showToast(`₹${Math.ceil(200 - depTotal)} aur deposit karein — ₹100 bonus mil jayega!`);
         return;
       }
+      claimOffer200Bonus();
+    }
 
-      const beforeBal = walletBalance;
-      walletBalance = +(walletBalance - 200 + 100).toFixed(2);
-      markOffer200Claimed();
-      refreshOffer200Ui();
-      updateWalletUI();
+    let isClaimingOffer200 = false;
+    async function claimOffer200Bonus() {
+      if (isClaimingOffer200) return;
+      if (!window.isYaarWinAuthenticated || !currentUserUid) {
+        showToast('Pehle login karein.');
+        return;
+      }
+      const btn = document.getElementById('claimOffer200Btn');
+      isClaimingOffer200 = true;
+      if (btn) { btn.disabled = true; btn.textContent = 'Claiming...'; }
+      try {
+        const depTotal = getApprovedDepositTotal();
+        const res = await window.claimOffer200InRTDB(currentUserUid, depTotal);
+        if (res.alreadyClaimed) {
+          currentUserBonuses.add200Claimed = true;
+          refreshOffer200Ui();
+          showToast('Ye ₹200 → ₹100 bonus offer pehle hi claim ho chuka hai.');
+          return;
+        }
+        if (res.notEligible || !res.committed) {
+          refreshOffer200Ui();
+          showToast('Offer ke liye kam se kam ₹200 approved deposit chahiye.');
+          return;
+        }
+        lastLocalWalletWriteAt = Math.max(lastLocalWalletWriteAt, res.ts || Date.now());
+        lastProfileRtdbSyncedAt = Math.max(lastProfileRtdbSyncedAt, res.ts || Date.now());
+        walletBalance = +Number(res.mainWallet).toFixed(2);
+        lastSyncedWalletBalance = walletBalance;
+        if (res.bonuses) currentUserBonuses = res.bonuses;
 
-      const nowStr = getFormattedNow();
-      transactionHistory.unshift({
-        title: 'Offer: Add ₹200 → Get ₹100 Bonus (1x)',
-        amount: '-₹100.00',
-        type: 'debit',
-        time: nowStr,
-      });
-
-      syncUserWalletToAdminBridge('Offer Claimed: Add ₹200 Get ₹100');
-      pushUserAuditToAdmin('OFFER_200_100', 100, beforeBal, walletBalance, 'One-time Offer: Add ₹200 Get ₹100');
-      saveYaarWinUiState();
-
-      closeModal('mysteriousGiftModal');
-      showToast('Offer applied! ₹200 deducted & ₹100 bonus credited.');
+        transactionHistory.unshift({
+          title: 'Activity Bonus: Add ₹200 → Get ₹100',
+          amount: '+₹100.00',
+          type: 'credit',
+          time: getFormattedNow(),
+        });
+        updateWalletUI();
+        refreshOffer200Ui();
+        saveYaarWinUiState(true);
+        closeModal('mysteriousGiftModal');
+        showToast('🎉 +₹100.00 Bonus aapke wallet me credit ho gaya!');
+      } catch (err) {
+        showToast('Bonus claim error: ' + (err?.message || 'Dobara try karein.'));
+      } finally {
+        isClaimingOffer200 = false;
+        refreshOffer200Ui();
+      }
     }
 
     // ==================== AUTH UI & SESSION CONTROLLER ====================
@@ -4860,7 +5582,9 @@
       }
     }
 
+    let isClaimingCheckIn = false;
     window.claimDailyCheckIn = async function () {
+      if (isClaimingCheckIn) return;
       if (!window.isYaarWinAuthenticated || !currentUserUid) {
         showToast('Pehle login karein.');
         return;
@@ -4870,38 +5594,47 @@
         showToast('Aaj ka Daily Check-in reward pehle hi claim ho chuka hai.');
         return;
       }
-      const prevStreak = (currentUserCheckIn && currentUserCheckIn.lastDate === getYesterdayDateKey())
-        ? Number(currentUserCheckIn.streak || 0)
-        : 0;
-      const nextStreak = prevStreak + 1;
-      const reward = DAILY_CHECKIN_REWARDS[(nextStreak - 1) % 7];
 
       const btn = document.getElementById('dailyCheckInBtn');
-      if (btn) btn.disabled = true;
-
-      currentUserCheckIn = {
-        lastDate: todayKey,
-        streak: nextStreak,
-        totalBonus: +(Number(currentUserCheckIn?.totalBonus || 0) + reward).toFixed(2),
-      };
-      walletBalance = +(walletBalance + reward).toFixed(2);
-      transactionHistory.unshift({
-        title: `Daily Check-in Bonus (Day ${nextStreak})`,
-        amount: `+${formatCurrency(reward)}`,
-        type: 'credit',
-        time: getFormattedNow(),
-      });
-      updateWalletUI();
-      refreshVipAndCheckInUI(true);
-      saveYaarWinUiState();
+      isClaimingCheckIn = true;
+      if (btn) { btn.disabled = true; btn.textContent = 'Claiming...'; }
 
       try {
-        if (typeof window.saveCheckInToRTDB === 'function') {
-          await window.saveCheckInToRTDB(currentUserUid, currentUserCheckIn, walletBalance);
+        const res = await window.saveCheckInToRTDB(
+          currentUserUid,
+          todayKey,
+          getYesterdayDateKey(),
+          DAILY_CHECKIN_REWARDS
+        );
+        if (!res || res.alreadyClaimed || !res.committed) {
+          if (res && res.checkIn) currentUserCheckIn = res.checkIn;
+          refreshVipAndCheckInUI(false);
+          showToast('Aaj ka Daily Check-in reward pehle hi claim ho chuka hai.');
+          return;
         }
-        showToast(`🎉 Day ${nextStreak} Check-in Bonus +${formatCurrency(reward)} credited!`);
+        lastLocalWalletWriteAt = Math.max(lastLocalWalletWriteAt, res.ts || Date.now());
+        lastProfileRtdbSyncedAt = Math.max(lastProfileRtdbSyncedAt, res.ts || Date.now());
+        currentUserCheckIn = res.checkIn;
+        walletBalance = +Number(res.mainWallet).toFixed(2);
+        lastSyncedWalletBalance = walletBalance;
+
+        transactionHistory.unshift({
+          title: `Daily Check-in Bonus (Day ${res.streak})`,
+          amount: `+${formatCurrency(res.reward)}`,
+          type: 'credit',
+          time: getFormattedNow(),
+        });
+        updateWalletUI();
+        flashWalletUpdatedUI();
+        refreshVipAndCheckInUI(false);
+        saveYaarWinUiState(true);
+        showToast(`🎉 Day ${res.streak} Check-in Bonus +${formatCurrency(res.reward)} credited!`);
       } catch (err) {
-        showToast('Check-in save warning: ' + (err?.message || 'Dobara try karein.'));
+        if (btn) btn.disabled = false;
+        refreshVipAndCheckInUI(false);
+        showToast('Check-in save error: ' + (err?.message || 'Dobara try karein.'));
+      } finally {
+        isClaimingCheckIn = false;
       }
     };
 
@@ -4918,6 +5651,7 @@
       try {
         const res = await window.redeemGiftCodeInRTDB(code);
         walletBalance = +(walletBalance + res.amount).toFixed(2);
+        lastLocalWalletWriteAt = Date.now();
         transactionHistory.unshift({
           title: `Gift Code Redeemed (${res.code})`,
           amount: `+${formatCurrency(res.amount)}`,
@@ -5005,6 +5739,13 @@
       currentUserTotalDeposited = Number((profile && profile.totalDeposited) || 0);
       currentUserTotalBet = Number((profile && profile.totalBet) || 0);
       currentUserCheckIn = (profile && profile.checkIn) ? profile.checkIn : { lastDate: '', streak: 0, totalBonus: 0 };
+      currentUserBonuses = (profile && profile.bonuses && typeof profile.bonuses === 'object') ? { ...profile.bonuses } : { add200Claimed: false };
+      currentUserSpinData = (profile && profile.spinData && typeof profile.spinData === 'object') ? { ...profile.spinData } : { t1: 0, t2: 0, t3: 0, carryover: 0, processedDeposits: {} };
+
+      // Guard against stale walletSignal replays immediately after login
+      lastLocalWalletWriteAt = 0;
+      lastProfileRtdbSyncedAt = Number((profile && (profile.rtdbSyncedAt || profile.updatedAt)) || Date.now());
+      lastWalletSignalAt = Date.now();
 
       // Reset to fresh user state before loading this user's own saved data
       walletBalance = 0.00;
@@ -5031,6 +5772,7 @@
       updateAccountHeaderUI();
       updateWalletUI();
       refreshOffer200Ui();
+      refreshWheelUi();
       renderHistoryTables();
 
       const overlay = document.getElementById('authOverlay');
@@ -5060,6 +5802,11 @@
       currentUserTotalDeposited = 0;
       currentUserTotalBet = 0;
       currentUserCheckIn = { lastDate: '', streak: 0, totalBonus: 0 };
+      currentUserBonuses = { add200Claimed: false };
+      currentUserSpinData = { t1: 0, t2: 0, t3: 0, carryover: 0, processedDeposits: {} };
+      lastLocalWalletWriteAt = 0;
+      lastProfileRtdbSyncedAt = 0;
+      lastWalletSignalAt = 0;
       walletBalance = 0.00;
       safeBalance = 0.00;
       lastSyncedWalletBalance = 0.00;
@@ -5076,6 +5823,9 @@
         giftMsg.textContent = '';
         giftMsg.className = 'hidden text-[11px] font-bold mt-2';
       }
+
+      refreshOffer200Ui();
+      refreshWheelUi();
 
       updateAccountHeaderUI();
       updateWalletUI();
@@ -5157,6 +5907,7 @@
       renderLiveWinners();
       updateWalletUI();
       refreshOffer200Ui();
+      refreshWheelUi();
       renderWinGoActiveMode();
       startMasterGameLoop();
       initUserAdminBridge();
