@@ -2589,7 +2589,7 @@
       const key = `${String(record.mode || 'WinGo').replace(/\s+/g, '_')}_${record.period}`;
       set(ref(db, `yaarwin/roundHistory/${key}`), {
         ...record,
-        createdAt: Date.now()
+        createdAt: Date.now() + (Number(window.serverTimeOffsetMs) || 0)
       }).catch((err) => console.warn("Round history push skipped:", err));
     };
 
