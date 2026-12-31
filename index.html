@@ -7,9 +7,25 @@
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
   <title>Yaar Win - Official Gaming & WinGo Platform</title>
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#064e3b" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="YaarWin" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png" />
   <!-- Google Font: Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preconnect" href="https://www.gstatic.com" crossorigin />
+  <link rel="preconnect" href="https://cdn.tailwindcss.com" />
+  <link rel="preconnect" href="https://wingo-c59df-default-rtdb.firebaseio.com" crossorigin />
+  <link rel="dns-prefetch" href="https://wingo-c59df-default-rtdb.firebaseio.com" />
+  <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js" />
+  <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js" />
+  <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js" />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -296,7 +312,7 @@
 
     <!-- ==================== MAINTENANCE MODE OVERLAY (REAL-TIME) ==================== -->
     <div id="maintenanceOverlay" class="hidden fixed inset-0 z-[80] bg-gradient-to-b from-[#064e3b] via-[#043629] to-[#021e17] text-white flex items-center justify-center p-5">
-      <div class="w-full max-w-[380px] bg-white/10 backdrop-blur-md border border-emerald-300/25 rounded-3xl p-6 text-center shadow-2xl space-y-4">
+      <div class="w-full max-w-[380px] bg-white/15 border border-emerald-300/25 rounded-3xl p-6 text-center shadow-2xl space-y-4">
         <div class="w-16 h-16 mx-auto rounded-2xl bg-amber-400/20 border border-amber-300/40 flex items-center justify-center text-3xl animate-pulse">
           🛠️
         </div>
@@ -479,12 +495,12 @@
         </div>
 
         <div class="flex items-center gap-2">
-          <button onclick="openSupportModal()" aria-label="Customer Support" class="w-9 h-9 rounded-full bg-white/85 backdrop-blur-xs shadow-xs flex items-center justify-center text-[#1e293b] hover:bg-white active:scale-95 transition">
+          <button onclick="openSupportModal()" aria-label="Customer Support" class="w-9 h-9 rounded-full bg-white/95 shadow-xs flex items-center justify-center text-[#1e293b] hover:bg-white active:scale-95 transition">
             <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
               <path d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H8l-4 4v-4H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zm4 6a1.25 1.25 0 1 0 0 2.5A1.25 1.25 0 0 0 8 10zm4 0a1.25 1.25 0 1 0 0 2.5 1.25 1.25 0 0 0 0-2.5zm4 0a1.25 1.25 0 1 0 0 2.5 1.25 1.25 0 0 0 0-2.5z"/>
             </svg>
           </button>
-          <button onclick="showToast('Downloading YaarWin Official Android APK (18.4 MB)...')" aria-label="Download App" class="w-9 h-9 rounded-full bg-white/85 backdrop-blur-xs shadow-xs flex items-center justify-center text-[#1e293b] hover:bg-white active:scale-95 transition">
+          <button onclick="showToast('Downloading YaarWin Official Android APK (18.4 MB)...')" aria-label="Download App" class="w-9 h-9 rounded-full bg-white/95 shadow-xs flex items-center justify-center text-[#1e293b] hover:bg-white active:scale-95 transition">
             <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
               <path d="M19.35 10.04A7.49 7.49 0 0 0 12 4C9.11 4 6.6 5.64 5.35 8.04A5.994 5.994 0 0 0 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM17 13l-5 5-5-5h3V9h4v4h3z"/>
             </svg>
@@ -527,7 +543,7 @@
           <div class="absolute left-12 bottom-0 w-32 h-32 rounded-full bg-emerald-400/20 blur-xl pointer-events-none"></div>
 
           <div class="relative z-10 flex items-center justify-between">
-            <span class="bg-black/45 backdrop-blur-xs border border-emerald-300/30 text-[#4ade80] text-[10px] font-black italic px-2.5 py-0.5 rounded-full">
+            <span class="bg-black/45 border border-emerald-300/30 text-[#4ade80] text-[10px] font-black italic px-2.5 py-0.5 rounded-full">
               YaarWin
             </span>
             <span class="text-yellow-300 font-black text-lg tracking-widest drop-shadow">? ? ?</span>
@@ -667,7 +683,7 @@
                 </div>
                 <p class="text-[10px] font-extrabold text-amber-200 leading-tight">Royal<br/>Joker</p>
               </div>
-              <div class="bg-black/45 backdrop-blur-xs rounded-lg py-1 px-1.5 text-center">
+              <div class="bg-black/45 rounded-lg py-1 px-1.5 text-center">
                 <span class="text-white font-black text-[11px] tracking-wider">NG</span>
                 <span class="text-[7px] text-slate-300 block leading-none">NEW GAMING</span>
               </div>
@@ -689,7 +705,7 @@
                 </div>
                 <p class="text-[10px] font-extrabold text-yellow-200 leading-tight">God of<br/>Wealth</p>
               </div>
-              <div class="bg-black/45 backdrop-blur-xs rounded-lg py-1 px-1.5 text-center">
+              <div class="bg-black/45 rounded-lg py-1 px-1.5 text-center">
                 <span class="text-amber-300 font-black text-[12px] tracking-wider">9G</span>
                 <span class="text-[7px] text-amber-100 block leading-none">FORTUNE</span>
               </div>
@@ -711,7 +727,7 @@
                 </div>
                 <p class="text-[10px] font-extrabold text-emerald-200 leading-tight">Medusa<br/>Gold</p>
               </div>
-              <div class="bg-black/45 backdrop-blur-xs rounded-lg py-1 px-1.5 text-center">
+              <div class="bg-black/45 rounded-lg py-1 px-1.5 text-center">
                 <span class="text-white font-black text-[12px] tracking-wider">CQ9</span>
                 <span class="text-[7px] text-emerald-200 block leading-none">GAMING</span>
               </div>
@@ -743,7 +759,7 @@
           <div class="relative z-10">
             <div class="flex items-center gap-2">
               <h3 class="text-[19px] font-black tracking-tight drop-shadow-xs">Win Go</h3>
-              <span class="bg-white/25 backdrop-blur-xs text-white text-[10px] font-bold px-2.5 py-0.5 rounded-full">30Sec • 1Min • 3Min • 5Min</span>
+              <span class="bg-white/25 text-white text-[10px] font-bold px-2.5 py-0.5 rounded-full">30Sec • 1Min • 3Min • 5Min</span>
             </div>
             <p class="text-[11px] text-emerald-50 mt-1 font-medium">Guess Number / Green / Red / Violet to win 9X!</p>
             <div class="mt-3 flex items-center gap-2">
@@ -1010,7 +1026,7 @@
       <!-- Main Betting Board Container -->
       <div class="px-3.5 mb-3.5">
         <div class="bg-white rounded-2xl p-3.5 shadow-xs relative overflow-hidden">
-          <div id="betLockOverlay" class="hidden absolute inset-0 bg-slate-900/65 backdrop-blur-[2px] z-20 flex flex-col items-center justify-center rounded-2xl">
+          <div id="betLockOverlay" class="hidden absolute inset-0 bg-slate-900/65 z-20 flex flex-col items-center justify-center rounded-2xl">
             <div class="flex items-center gap-3">
               <div id="lockDigit1" class="w-16 h-24 rounded-2xl bg-white text-[#12b866] font-black text-5xl flex items-center justify-center shadow-xl">0</div>
               <div id="lockDigit2" class="w-16 h-24 rounded-2xl bg-white text-[#12b866] font-black text-5xl flex items-center justify-center shadow-xl">5</div>
@@ -1335,6 +1351,18 @@
       <!-- Referral card moved to dedicated Promotion tab -->
 
       <!-- Live Android APK Download Card (shown when published from Admin Panel) -->
+      <div id="pwaInstallCard" class="hidden px-3.5 mt-3">
+        <button type="button" onclick="triggerPwaInstall()" class="w-full bg-gradient-to-r from-[#064e3b] to-[#0f766e] rounded-2xl p-3.5 shadow-sm flex items-center justify-between gap-3 text-white active:scale-[0.99] transition text-left">
+          <div class="flex items-center gap-3 min-w-0">
+            <img src="./icon-192.png" alt="YaarWin" class="w-10 h-10 rounded-xl shrink-0 border border-white/20 object-cover" />
+            <div class="min-w-0">
+              <p class="text-[13px] font-black leading-tight truncate">Install YaarWin App</p>
+              <p id="pwaInstallSubText" class="text-[11px] text-emerald-200 font-semibold truncate">Fast home-screen app experience</p>
+            </div>
+          </div>
+          <span class="shrink-0 bg-[#20e07d] text-slate-900 font-black text-[11px] px-3 py-1.5 rounded-full">Install</span>
+        </button>
+      </div>
       <div id="accountApkDownloadCard" class="hidden px-3.5 mt-3">
         <a id="accountApkDownloadLink" href="#" target="_blank" rel="noopener noreferrer" class="bg-slate-900 rounded-2xl p-3.5 shadow-sm flex items-center justify-between gap-3 text-white active:scale-[0.99] transition">
           <div class="flex items-center gap-3 min-w-0">
@@ -1861,7 +1889,7 @@
             <canvas id="depositQrCanvas" width="184" height="184" class="w-full h-full rounded-lg"></canvas>
             <div class="qr-laser"></div>
 
-            <div id="qrExpiredOverlay" class="hidden absolute inset-0 bg-slate-900/85 backdrop-blur-xs rounded-2xl flex flex-col items-center justify-center text-white p-3">
+            <div id="qrExpiredOverlay" class="hidden absolute inset-0 bg-slate-900/85 rounded-2xl flex flex-col items-center justify-center text-white p-3">
               <span class="text-2xl mb-1">⏳</span>
               <p class="text-xs font-extrabold">QR Code Expired</p>
               <button onclick="regenerateQrSession()" class="mt-2 bg-[#12c269] text-white text-[11px] font-bold px-3.5 py-1.5 rounded-full shadow">
@@ -2256,7 +2284,6 @@
   <!-- ==================== FIREBASE REALTIME DATABASE MODULE (v13.4.0) ==================== -->
   <script type="module">
     import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-    import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-analytics.js";
     import {
       getDatabase,
       ref,
@@ -2290,11 +2317,6 @@
     };
 
     const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
-    try {
-      getAnalytics(app);
-    } catch (e) {
-      console.warn("Analytics skipped:", e);
-    }
     const db = getDatabase(app);
     const auth = getAuth(app);
     window.yaarWinDb = db;
@@ -2438,26 +2460,27 @@
       if (!payload || !payload.uid) return;
       const { uid, mainWallet, safeVault, userBets, transactionHistory, depositHistory, withdrawHistory } = payload;
       const ts = Date.now();
-
-      await update(ref(db, `yaarwin/users/${uid}`), {
-        mainWallet: Number(mainWallet) || 0,
-        safeVault: Number(safeVault) || 0,
-        rtdbSyncedAt: ts,
-        updatedAt: ts
-      });
-
+      const writes = [
+        update(ref(db, `yaarwin/users/${uid}`), {
+          mainWallet: Number(mainWallet) || 0,
+          safeVault: Number(safeVault) || 0,
+          rtdbSyncedAt: ts,
+          updatedAt: ts
+        })
+      ];
       if (Array.isArray(userBets)) {
-        await set(ref(db, `yaarwin/userBets/${uid}`), userBets.slice(0, 100));
+        writes.push(set(ref(db, `yaarwin/userBets/${uid}`), userBets.slice(0, 60)));
       }
       if (Array.isArray(transactionHistory)) {
-        await set(ref(db, `yaarwin/transactions/${uid}`), transactionHistory.slice(0, 100));
+        writes.push(set(ref(db, `yaarwin/transactions/${uid}`), transactionHistory.slice(0, 60)));
       }
       if (Array.isArray(depositHistory)) {
-        await set(ref(db, `yaarwin/userDeposits/${uid}`), depositHistory.slice(0, 100));
+        writes.push(set(ref(db, `yaarwin/userDeposits/${uid}`), depositHistory.slice(0, 60)));
       }
       if (Array.isArray(withdrawHistory)) {
-        await set(ref(db, `yaarwin/userWithdrawals/${uid}`), withdrawHistory.slice(0, 100));
+        writes.push(set(ref(db, `yaarwin/userWithdrawals/${uid}`), withdrawHistory.slice(0, 60)));
       }
+      await Promise.all(writes);
     };
 
     window.fetchRemoteUserProfileByUid = async function (uid) {
@@ -2494,6 +2517,13 @@
     });
 
     window.recheckMaintenanceStatus = async function () {
+      if (typeof window.ywCheckRateLimit === "function") {
+        const rl = window.ywCheckRateLimit("maint_recheck", { max: 4, windowMs: 30000, cooldownMs: 3000 });
+        if (!rl.ok) {
+          if (typeof showToast === "function") showToast(`Thoda rukein — ${rl.retrySec}s baad check karein.`);
+          return;
+        }
+      }
       try {
         const [mSnap, lSnap] = await Promise.all([
           get(ref(db, "yaarwin/maintenance")).catch(() => null),
@@ -4313,7 +4343,51 @@
       document.getElementById('confirmBetBtn').textContent = `Total amount ${formatCurrency(total)}`;
     }
 
+    const __ywRateBuckets = {};
+    window.ywCheckRateLimit = function (key, opts) {
+      const max = (opts && opts.max) || 5;
+      const windowMs = (opts && opts.windowMs) || 60000;
+      const cooldownMs = (opts && opts.cooldownMs) || 0;
+      const persist = Boolean(opts && opts.persist);
+      const storageKey = "yw_rl_" + key;
+      const now = Date.now();
+      let list = __ywRateBuckets[key] || [];
+      if (persist && list.length === 0) {
+        try {
+          const raw = localStorage.getItem(storageKey);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) list = parsed.map(Number).filter((t) => Number.isFinite(t));
+          }
+        } catch (_) {}
+      }
+      list = list.filter((t) => now - t < windowMs);
+      if (cooldownMs > 0 && list.length > 0) {
+        const wait = cooldownMs - (now - list[list.length - 1]);
+        if (wait > 0) {
+          __ywRateBuckets[key] = list;
+          return { ok: false, retrySec: Math.ceil(wait / 1000) };
+        }
+      }
+      if (list.length >= max) {
+        const wait = windowMs - (now - list[0]);
+        __ywRateBuckets[key] = list;
+        return { ok: false, retrySec: Math.max(1, Math.ceil(wait / 1000)) };
+      }
+      list.push(now);
+      __ywRateBuckets[key] = list;
+      if (persist) {
+        try { localStorage.setItem(storageKey, JSON.stringify(list)); } catch (_) {}
+      }
+      return { ok: true, retrySec: 0 };
+    };
+
     function confirmPlaceBet() {
+      const betRl = window.ywCheckRateLimit("place_bet", { max: 10, windowMs: 10000 });
+      if (!betRl.ok) {
+        showToast(`Bahut tezi se bets lag rahi hain. ${betRl.retrySec}s wait karein.`);
+        return;
+      }
       if (currentUserStatus === 'Suspended') {
         closeBetSlip();
         showToast('Account suspended hai. Admin support se sampark karein.');
@@ -4655,6 +4729,11 @@
     }
 
     function confirmQrPaymentSuccess() {
+      const depRl = window.ywCheckRateLimit("deposit_submit", { max: 3, windowMs: 120000, cooldownMs: 30000, persist: true });
+      if (!depRl.ok) {
+        showToast(`Rate limit: ${depRl.retrySec}s baad nayi deposit request bhejein.`);
+        return;
+      }
       if (qrRemainingSeconds <= 0) {
         showToast('QR Code expired! Please click Refresh QR first.');
         return;
@@ -4873,6 +4952,11 @@
     }
 
     function processWithdraw() {
+      const wdRl = window.ywCheckRateLimit("withdraw_submit", { max: 2, windowMs: 120000, cooldownMs: 30000, persist: true });
+      if (!wdRl.ok) {
+        showToast(`Rate limit: ${wdRl.retrySec}s baad withdrawal request bhejein.`);
+        return;
+      }
       if (currentUserStatus === 'Suspended') {
         showToast('Account suspended hai. Withdrawal blocked hai.');
         return;
@@ -5054,6 +5138,11 @@
     let isSpinning = false;
     async function spinFortuneWheel() {
       if (isSpinning) return;
+      const spRl = window.ywCheckRateLimit("spin_wheel", { max: 5, windowMs: 30000, cooldownMs: 2500 });
+      if (!spRl.ok) {
+        showToast(`Thoda rukein — ${spRl.retrySec}s baad spin karein.`);
+        return;
+      }
       if (!window.isYaarWinAuthenticated || !currentUserUid) {
         showToast('Pehle login karein.');
         return;
@@ -5174,6 +5263,11 @@
     let isClaimingOffer200 = false;
     async function claimOffer200Bonus() {
       if (isClaimingOffer200) return;
+      const oRl = window.ywCheckRateLimit("offer200_claim", { max: 3, windowMs: 30000, cooldownMs: 10000 });
+      if (!oRl.ok) {
+        showToast(`Kripya ${oRl.retrySec}s baad dubara try karein.`);
+        return;
+      }
       if (!window.isYaarWinAuthenticated || !currentUserUid) {
         showToast('Pehle login karein.');
         return;
@@ -5374,6 +5468,11 @@
     window.handleYaarWinAuthSubmit = async function (event) {
       if (event) event.preventDefault();
       clearAuthMessages();
+      const authRl = window.ywCheckRateLimit("auth_submit", { max: 5, windowMs: 60000, persist: true });
+      if (!authRl.ok) {
+        showAuthError(`Bahut zyada tries. Security ke liye ${authRl.retrySec}s baad try karein.`);
+        return false;
+      }
 
       const email = (document.getElementById('authEmailInput')?.value || '').trim();
       const password = document.getElementById('authPasswordInput')?.value || '';
@@ -5426,6 +5525,11 @@
 
     window.handleYaarWinGoogleLogin = async function () {
       clearAuthMessages();
+      const gRl = window.ywCheckRateLimit("auth_google", { max: 4, windowMs: 60000, persist: true });
+      if (!gRl.ok) {
+        showAuthError(`Bahut zyada tries. ${gRl.retrySec}s baad try karein.`);
+        return;
+      }
       const googleBtn = document.getElementById('authGoogleBtn');
       const submitBtn = document.getElementById('authSubmitBtn');
       if (googleBtn) googleBtn.disabled = true;
@@ -5585,6 +5689,11 @@
     let isClaimingCheckIn = false;
     window.claimDailyCheckIn = async function () {
       if (isClaimingCheckIn) return;
+      const ciRl = window.ywCheckRateLimit("checkin_claim", { max: 3, windowMs: 30000, cooldownMs: 10000 });
+      if (!ciRl.ok) {
+        showToast(`Kripya ${ciRl.retrySec}s baad try karein.`);
+        return;
+      }
       if (!window.isYaarWinAuthenticated || !currentUserUid) {
         showToast('Pehle login karein.');
         return;
@@ -5639,6 +5748,11 @@
     };
 
     window.redeemYaarWinGiftCode = async function () {
+      const gcRl = window.ywCheckRateLimit("gift_redeem", { max: 5, windowMs: 60000, cooldownMs: 2000, persist: true });
+      if (!gcRl.ok) {
+        showToast(`Bahut zyada gift code tries. ${gcRl.retrySec}s wait karein.`);
+        return;
+      }
       const inp = document.getElementById('giftCodeRedeemInput');
       const btn = document.getElementById('giftCodeRedeemBtn');
       const msgEl = document.getElementById('giftCodeRedeemMsg');
@@ -5849,34 +5963,38 @@
     // ==================== PERSIST UI STATE & INITIALIZATION ====================
     const YAARWIN_UI_STATE_KEY = 'yaarwin_ui_state_v1';
 
+    let __uiSaveTimer = null;
     function saveYaarWinUiState(skipDbSave = false) {
       if (!window.isYaarWinAuthenticated || !currentUserUid) return;
-      try {
-        localStorage.setItem(YAARWIN_UI_STATE_KEY, JSON.stringify({
-          walletBalance,
-          safeBalance,
-          depositHistory,
-          withdrawHistory,
-          transactionHistory,
-          userBets,
-          currentUserUid,
-          currentUserName,
-          currentUserEmail,
-          currentUserPhone,
-        }));
-      } catch (_) {}
+      clearTimeout(__uiSaveTimer);
+      __uiSaveTimer = setTimeout(() => {
+        try {
+          localStorage.setItem(YAARWIN_UI_STATE_KEY, JSON.stringify({
+            walletBalance,
+            safeBalance,
+            depositHistory: depositHistory.slice(0, 60),
+            withdrawHistory: withdrawHistory.slice(0, 60),
+            transactionHistory: transactionHistory.slice(0, 60),
+            userBets: userBets.slice(0, 60),
+            currentUserUid,
+            currentUserName,
+            currentUserEmail,
+            currentUserPhone,
+          }));
+        } catch (_) {}
 
-      if (!skipDbSave && typeof window.saveAllUserDataToDB === 'function') {
-        window.saveAllUserDataToDB({
-          uid: currentUserUid,
-          mainWallet: walletBalance,
-          safeVault: safeBalance,
-          userBets,
-          transactionHistory,
-          depositHistory,
-          withdrawHistory,
-        }).catch((e) => console.warn("DB auto-save skipped:", e));
-      }
+        if (!skipDbSave && typeof window.saveAllUserDataToDB === 'function') {
+          window.saveAllUserDataToDB({
+            uid: currentUserUid,
+            mainWallet: walletBalance,
+            safeVault: safeBalance,
+            userBets,
+            transactionHistory,
+            depositHistory,
+            withdrawHistory,
+          }).catch((e) => console.warn("DB auto-save skipped:", e));
+        }
+      }, 160);
     }
 
     function restoreYaarWinUiState() {
@@ -5949,6 +6067,68 @@
       url.searchParams.set("v", Date.now());
       window.location.replace(url.toString());
     };
+
+    // ==================== PWA / APK INSTALL SUPPORT ====================
+    let ywDeferredInstallPrompt = null;
+    const ywIsStandalone =
+      (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+      window.navigator.standalone === true;
+    const ywIsIOS = /iphone|ipad|ipod/.test((window.navigator.userAgent || '').toLowerCase());
+
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    function updatePwaInstallCard() {
+      const card = document.getElementById('pwaInstallCard');
+      const sub = document.getElementById('pwaInstallSubText');
+      if (!card) return;
+      if (ywIsStandalone) {
+        card.classList.add('hidden');
+        return;
+      }
+      if (ywDeferredInstallPrompt) {
+        if (sub) sub.textContent = '1-tap install on your phone';
+        card.classList.remove('hidden');
+      } else if (ywIsIOS) {
+        if (sub) sub.textContent = 'Tap Share → Add to Home Screen';
+        card.classList.remove('hidden');
+      } else {
+        card.classList.add('hidden');
+      }
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      ywDeferredInstallPrompt = e;
+      updatePwaInstallCard();
+    });
+
+    window.addEventListener('appinstalled', () => {
+      ywDeferredInstallPrompt = null;
+      const card = document.getElementById('pwaInstallCard');
+      if (card) card.classList.add('hidden');
+      if (typeof showToast === 'function') showToast('YaarWin App installed!');
+    });
+
+    window.triggerPwaInstall = async function () {
+      if (ywDeferredInstallPrompt) {
+        ywDeferredInstallPrompt.prompt();
+        try {
+          await ywDeferredInstallPrompt.userChoice;
+        } catch (_) {}
+        ywDeferredInstallPrompt = null;
+        updatePwaInstallCard();
+        return;
+      }
+      if (ywIsIOS && typeof showToast === 'function') {
+        showToast('Safari me Share button dabaye → "Add to Home Screen" select karein.');
+      }
+    };
+
+    window.addEventListener('DOMContentLoaded', updatePwaInstallCard);
   </script>
 </body>
 </html>
